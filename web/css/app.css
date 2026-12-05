@@ -167,6 +167,29 @@ details.sql pre { background: #0d1117; color: #e6edf3; padding: 8px; border-radi
 .ficha-foto .pie small { display: block; font-size: 12px; font-weight: 500; opacity: .9; }
 @media (prefers-reduced-motion: reduce) { .ficha-foto .cara { transition: none; } }
 
+/* ---------- plano de la planta baja de la casona ---------- */
+/* El plano va en un panel debajo de los datos: el lienzo de arriba deja pasar el clic (sus figuras no). */
+.leaflet-overlay-pane > svg { pointer-events: none; }
+.leaflet-tooltip.plano-rotulo {
+  display: none; background: transparent; border: 0; box-shadow: none; padding: 0;
+  color: #3b4048; font-size: 8px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+  text-align: center; white-space: normal; width: max-content; line-height: 1.15;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
+}
+.leaflet-tooltip.plano-rotulo::before { display: none; }
+/* Cada nombre, a lo sumo del ancho de su lugar: --m metros × ≈7 px (zoom 20) o ≈14 px (zoom 21).
+   A zoom 21 la letra baja de 10,5 px hasta 7,5 px si la palabra más larga (--l letras) no entra. */
+.leaflet-tooltip.plano-rotulo > span { display: block; max-width: calc(var(--m, 8) * 6.65px); }
+.plano-cerca .leaflet-tooltip.plano-rotulo.desde20, .plano-muy-cerca .leaflet-tooltip.plano-rotulo { display: block; }
+.plano-muy-cerca .leaflet-tooltip.plano-rotulo { letter-spacing: .04em; }
+.plano-muy-cerca .leaflet-tooltip.plano-rotulo > span {
+  max-width: calc(var(--m, 8) * 13.3px);
+  font-size: clamp(7.5px, calc(var(--m, 8) * 13.3px / (var(--l, 8) * 0.76)), 10.5px);
+}
+.leaflet-tooltip.plano-rotulo.patio { color: #4f6b42; font-style: italic; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 10px; }
+.plano-muy-cerca .leaflet-tooltip.plano-rotulo.patio { letter-spacing: 0; }
+.plano-muy-cerca .leaflet-tooltip.plano-rotulo.patio > span { font-size: 12.5px; max-width: none; }
+
 /* ---------- ficha del elemento seleccionado, en el panel (como los mapas de campus) ---------- */
 .panel.con-ficha > :not(.ficha-panel) { display: none !important; }
 .ficha-panel { margin: 0 -12px; outline: none; }

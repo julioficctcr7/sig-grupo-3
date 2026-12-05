@@ -36,7 +36,7 @@
 
   const S = {
     datos: null, mapa: null, grupos: {}, indice: new Map(), tipos: new Map(), unidades: new Map(),
-    temporal: null, seleccion: null, ficha: null, scrollPanel: 0, filtroCategoria: null, filtroPiso: null, esperandoClick: null, etiquetas: false, fondos: {},
+    temporal: null, seleccion: null, ficha: null, plano: null, verPlano: true, scrollPanel: 0, filtroCategoria: null, filtroPiso: null, esperandoClick: null, etiquetas: false, fondos: {},
   };
 
   // ------------------------------------------------------------------ catálogo y datos
@@ -83,6 +83,18 @@
     controlCoordenadas().addTo(mapa);
     mapa.on('click', alClickMapa);
     S.mapa = mapa;
+    // Plano de la planta baja: debajo de las capas de datos; sus nombres, debajo de las etiquetas.
+    mapa.createPane('plano').style.zIndex = 390;
+    mapa.createPane('plano-rotulos').style.zIndex = 395;
+    const zoomPlano = () => {
+      const z = mapa.getZoom();
+      mapa.getContainer().classList.toggle('plano-cerca', z >= 20);
+      mapa.getContainer().classList.toggle('plano-muy-cerca', z >= 21);
+      // Los nombres cambian de tamaño con estas clases: se vuelven a centrar en su lugar.
+      if (S.plano && mapa.hasLayer(S.plano)) S.plano.eachLayer((l) => { if (l instanceof L.Tooltip) l.update(); });
+    };
+    mapa.on('zoomend', zoomPlano);
+    mapa.whenReady(zoomPlano);
     for (const c of CAPAS) S.grupos[c.clave] = L.featureGroup().addTo(mapa);
     S.temporal = L.featureGroup().addTo(mapa);
     S.seleccion = L.featureGroup().addTo(mapa);
@@ -139,6 +151,7 @@
     S.filtroPiso = piso;
     document.querySelectorAll('.pisos [data-piso]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.piso === (piso == null ? '' : String(piso)))));
     aplicarFiltroCategoria();
+    actualizarPlano();
   }
 
   /** «Mi ubicación»: punto azul con el círculo de precisión del GPS del dispositivo. */
@@ -266,6 +279,91 @@
     }
     aplicarFiltroCategoria();
     S.grupos.ambientes.bringToFront();
+    dibujarPlano();
+  }
+
+  // ------------------------------------------------------------------ PLANO de la planta baja (casona)
+  // Calco del plano arquitectónico (scripts/plano_casona.py → data/plano.js), ubicado en WGS84.
+  // Va en su propio panel, debajo de las demás capas: los puntos, la selección y las rutas quedan encima.
+  const COLOR_PLANO = {
+    muro: '#3b4048', columna: '#3b4048', galeria: '#eee7da', puerta: '#eee7da',
+    escalera: '#e2dbcd', sala: '#fbf8f2', patio: '#dbe8d0',
+  };
+  /** Color de la categoría, aclarado hacia el blanco cálido del plano. */
+  function tenue(hex, t = 0.26) {
+    const base = [251, 248, 242];
+    return '#' + [1, 3, 5].map((i, k) => Math.round(base[k] + (parseInt(hex.slice(i, i + 2), 16) - base[k]) * t).toString(16).padStart(2, '0')).join('');
+  }
+
+  /** Arma la capa del plano. interactivo: fichas al tocar, resaltado y nombres (en el mapa principal). */
+  function capaPlano(interactivo) {
+    const grupo = L.featureGroup();
+    const datos = window.PLANO_PB;
+    if (!datos) return grupo;
+    const pane = 'plano';
+    for (const f of datos.features) {
+      const p = f.properties;
+      if (f.geometry.type === 'LineString') {
+        const estilo = p.clase === 'peldano' ? { color: '#9a917f', weight: 1 } : { color: '#a3bd93', weight: 1, dashArray: '3 6' };
+        grupo.addLayer(L.geoJSON(f, { pane, interactive: false, style: () => estilo }));
+        continue;
+      }
+      const reg = p.enlace ? S.indice.get(p.enlace) : null;
+      let relleno = COLOR_PLANO[p.clase] || COLOR_PLANO.sala;
+      if (p.clase === 'sala' && reg && reg.def.capa === 'ambiente') relleno = tenue(tipoDe('ambiente', reg.f.properties.tipo).color);
+      const estilo = { fillColor: relleno, fillOpacity: 1, stroke: p.clase === 'patio', color: '#a3bd93', weight: 1 };
+      const clicable = interactivo && p.clase !== 'puerta' && p.clase !== 'columna';
+      const capa = L.geoJSON(f, { pane, interactive: clicable, style: () => estilo });
+      if (clicable) {
+        const destino = reg || S.indice.get('edificio:MUSEO-MH');
+        capa.on('click', (e) => {
+          // En edición o eligiendo un punto, el clic sigue de largo al mapa.
+          if ((window.Edicion && window.Edicion.activo()) || S.esperandoClick) return;
+          L.DomEvent.stop(e);
+          if (destino) abrirFicha(destino, e.latlng);
+        });
+        if (['sala', 'escalera', 'patio'].includes(p.clase)) {
+          capa.bindTooltip(esc(p.nombre || 'Ambiente sin relevar'), { sticky: true, direction: 'top', offset: [0, -6] });
+          capa.on('mouseover', () => capa.setStyle({ stroke: true, color: '#0b3d91', weight: 2 }));
+          capa.on('mouseout', () => capa.setStyle(estilo));
+        }
+      }
+      grupo.addLayer(capa);
+      if (interactivo && p.corto && p.rotulo) {
+        // El nombre se ajusta a su lugar en la sala (--m: ancho en metros, de p.ancho o de la figura;
+        // --l: letras de su palabra más larga). A zoom 20 (1 m ≈ 7 px en Santa Cruz, letra de 8 px
+        // ≈ 6 px por carácter) se muestra solo si cabe; a zoom 21 siempre, achicando la letra si hace falta.
+        const bb = capa.getBounds();
+        const metros = p.ancho || bb.getSouthWest().distanceTo([bb.getSouth(), bb.getEast()]);
+        const letras = Math.max(...p.corto.split(/\s+/).map((w) => w.length));
+        const desde20 = p.clase === 'patio' || letras * 6.1 <= metros * 7 * 0.95;
+        const clase = `plano-rotulo${p.clase === 'patio' ? ' patio' : ''}${desde20 ? ' desde20' : ''}`;
+        grupo.addLayer(L.tooltip({ permanent: true, direction: 'center', interactive: false, className: clase, pane: 'plano-rotulos' })
+          .setLatLng([p.rotulo[1], p.rotulo[0]]).setContent(`<span style="--m:${metros.toFixed(1)};--l:${letras}">${esc(p.corto)}</span>`));
+      }
+    }
+    return grupo;
+  }
+
+  function dibujarPlano() {
+    if (S.plano) S.mapa.removeLayer(S.plano);
+    S.plano = capaPlano(true);
+    actualizarPlano();
+  }
+
+  /** Muestra el plano si está activo y el selector de planta está en Todos o PB. */
+  function actualizarPlano() {
+    if (!S.plano) return;
+    const ver = S.verPlano && (S.filtroPiso == null || S.filtroPiso === 0);
+    if (ver && !S.mapa.hasLayer(S.plano)) S.plano.addTo(S.mapa);
+    if (!ver && S.mapa.hasLayer(S.plano)) S.mapa.removeLayer(S.plano);
+    // Con el plano a la vista, la casona y sus patios quedan solo como contorno: sin relleno que lo tape.
+    const casona = S.indice.get('edificio:MUSEO-MH');
+    if (casona) casona.capa.setStyle(ver ? { ...ESTILO_EDIFICIO, fill: false } : { ...ESTILO_EDIFICIO, fill: true });
+    for (const c of ['MUSEO-MH-PATIO01', 'MUSEO-MH-PATIO02']) {
+      const r = S.indice.get('area:' + c);
+      if (r) r.capa.setStyle(ver ? { opacity: 0, fill: false } : { ...estiloArea(r.f), opacity: 1, fill: true });
+    }
   }
 
   // ------------------------------------------------------------------ fichas (información alfanumérica)
@@ -435,8 +533,7 @@
     const g = reg.f.geometry;
     const c = centroDe(reg);
     const b = g.type === 'Point' ? L.latLngBounds(c, c) : reg.capa.getBounds();
-    S.mapa.fitBounds(b, { ...margenMapa(), maxZoom: g.type === 'Point' ? Math.max(S.mapa.getZoom(), zoomPunto || 19) : 20 });
-  }
+    S.mapa.fitBounds(b, { ...margenMapa(), maxZoom: g.type === 'Point' ? Math.max(S.mapa.getZoom(), zoomPunto || 19) : 20 });  }
 
   function abrirFicha(reg, latlng, mover = true) {
     const g = reg.f.geometry;
@@ -847,7 +944,9 @@
     $('#lista-capas').innerHTML = CAPAS.slice().reverse().map((c) => {
       const n = S.datos[c.clave].features.length;
       return `<label><input type="checkbox" data-capa="${c.clave}" ${S.mapa.hasLayer(S.grupos[c.clave]) ? 'checked' : ''}> ${esc(c.nombre)} <small class="etiqueta-tipo">${n}</small></label>`;
-    }).join('');
+    }).join('') + (window.PLANO_PB
+      ? `<label title="Calco del plano arquitectónico; se ve con Todos o PB"><input type="checkbox" data-capa="plano" ${S.verPlano ? 'checked' : ''}> Plano de la planta baja (casona) <small class="etiqueta-tipo">PB</small></label>`
+      : '');
     const activo = Object.keys(S.fondos).find((k) => S.mapa.hasLayer(S.fondos[k]));
     $('#lista-fondos').innerHTML = Object.keys(S.fondos).map((k) => `<label><input type="radio" name="fondo" value="${esc(k)}" ${k === activo ? 'checked' : ''}> ${esc(k)}</label>`).join('');
   }
@@ -877,6 +976,14 @@
     h += '<h4>Infraestructura</h4>';
     h += `<div class="ley"><span class="sim sim-area" style="border-color:${ESTILO_EDIFICIO.color};background:${ESTILO_EDIFICIO.fillColor}"></span><span>Edificio</span></div>`;
     h += `<div class="ley"><span class="sim sim-linea punteada" style="border-color:${ESTILO_SEDE.color}"></span><span>Límite de la sede</span></div>`;
+    if (window.PLANO_PB) {
+      const sw = (color, borde) => `<span class="sim sim-area" style="background:${color};border-color:${borde || color}"></span>`;
+      h += '<h4>Plano de la planta baja</h4>';
+      h += `<div class="ley">${sw(COLOR_PLANO.muro)}<span>Muro</span></div>`;
+      h += `<div class="ley">${sw(COLOR_PLANO.galeria, '#cfc6b4')}<span>Galería y zaguán</span></div>`;
+      h += `<div class="ley">${sw(COLOR_PLANO.patio, '#a3bd93')}<span>Patio (a cielo abierto)</span></div>`;
+      h += `<div class="ley">${sw(COLOR_PLANO.sala, '#cfc6b4')}<span>Sala <small style="color:#8c959f">· teñida con el color de su categoría</small></span></div>`;
+    }
     return h;
   }
 
@@ -957,6 +1064,11 @@
       controlNorte().addTo(planoMapa);
     }
     planoMapa.eachLayer((l) => { if (!(l instanceof L.TileLayer)) planoMapa.removeLayer(l); });
+    // Plano de la planta baja de la casona: sobre los polígonos y debajo de los números.
+    if (window.PLANO_PB) {
+      if (!planoMapa.getPane('plano')) planoMapa.createPane('plano').style.zIndex = 450;
+      capaPlano(false).addTo(planoMapa);
+    }
     const filas = [];
     let n = 0;
     const todo = L.featureGroup().addTo(planoMapa);
@@ -1106,6 +1218,7 @@
       }
     });
     $('#lista-capas').addEventListener('change', (e) => {
+      if (e.target.dataset.capa === 'plano') { S.verPlano = e.target.checked; actualizarPlano(); return; }
       const g = S.grupos[e.target.dataset.capa];
       if (e.target.checked) g.addTo(S.mapa); else S.mapa.removeLayer(g);
     });
@@ -1159,7 +1272,8 @@
     controlLeyenda().addTo(S.mapa);
     refrescar();
     const b = encuadreLocal([S.grupos.edificios, S.grupos.ambientes, S.grupos.puntos, S.grupos.areas]);
-    if (b.isValid()) S.mapa.fitBounds(b, { padding: [20, 20], maxZoom: 19 }); else S.mapa.setView([-17.7831, -63.1828], 18);
+    // Sin animación: si no, Leaflet descarta el encuadre del enlace directo (#ver=…) que llega enseguida.
+    if (b.isValid()) S.mapa.fitBounds(b, { padding: [20, 20], maxZoom: 19, animate: false }); else S.mapa.setView([-17.7831, -63.1828], 18, { animate: false });
     if (window.innerWidth < 760) $('#panel').classList.add('oculto');
     abrirDesdeEnlace();
   }

@@ -10,6 +10,7 @@ Todo está en WGS84 (EPSG:4326) y sigue el modelo de datos común del grupo 2 (P
 | --- | --- |
 | `datos/geojson/*.geojson`, `datos/unidad.csv` | **Fuente única de los datos.** Todo lo demás se genera desde aquí. |
 | `scripts/generar.py` | Genera el SQL, los datos de la app, los shapefiles y la tabla de infraestructura. |
+| `scripts/plano_casona.py` | Calco del plano arquitectónico de la planta baja de la casona, ubicado en WGS84 con las esquinas del predio. Genera `web/data/plano.js`, `datos/geojson/plano_planta_baja.geojson` y `datos/shp/rect3_plano_pb.shp`. |
 | `db/01_modelo_comun.sql` | Modelo común del grupo 2 (copia exacta) más la extensión PostGIS. |
 | `db/02_datos_rect3.sql` | Datos del grupo 3 (generado). |
 | `db/03_consultas_rect3.sql` | Funciones de la app (`rect3_capas`, `rect3_dentro_de`, `rect3_cercanos`) y 12 consultas de ejemplo para la presentación. |
@@ -72,7 +73,7 @@ Para usarla en el celular (GPS) tiene que estar publicada con **https**: la vers
 | Coordenadas WGS84 | Todo el proyecto; la app muestra lat/lon WGS84 bajo el cursor y en cada ficha. |
 | Puntos (entradas, extintores, servicios) | Capa *Entradas, seguridad y servicios* y capa *Oficinas y ambientes*. |
 | Líneas (senderos, vías) | Capa *Senderos, aceras y calles*. Forman la red de rutas. |
-| Polígonos (edificios, canchas, jardines) | Capas *Edificios*, *Sedes* y *Plazas, jardines y canchas*. |
+| Polígonos (edificios, canchas, jardines) | Capas *Edificios*, *Sedes* y *Plazas, jardines y canchas*, y el *Plano de la planta baja* de la casona (muros, galerías, patios y salas). |
 | Digitalización | Pestaña **Editar**: dibujar puntos, líneas y polígonos, con snapping y GPS. |
 | Edición de atributos | Pestaña **Editar**: tocar un elemento del mapa abre su formulario. |
 | Cálculo de superficies | Consultas → *6 · Superficies y longitudes* (PostGIS `geography` o, sin base, fórmula de Chamberlain-Duquette). |
@@ -91,6 +92,7 @@ Antes de la presentación se comparó la app con los mapas de campus de Cambridg
 | --- | --- | --- |
 | Enlace directo a un lugar | Cambridge, MIT, Toronto, NUS | Cada ficha cambia la dirección a `#ver=capa:codigo` y tiene el botón *Compartir*. En el visor: `#360=escena,rumbo,inclinación`. |
 | Selector de planta | Toronto, Oxford (MazeMap), Smithsonian | Control *Todos · PB · PA* arriba a la derecha del mapa. |
+| Plano del edificio dentro del mapa | Oxford (MazeMap), MIT, Toronto | Capa *Plano de la planta baja (casona)*: muros, galerías, patios con sus columnas y salas teñidas con el color de su categoría. Al acercar aparecen los nombres (cada uno al lado de su punto, del tamaño que entra en la sala) y tocar una sala abre su ficha. Se oculta al elegir *PA* y se apaga en *Capas*. |
 | Ubicarme | Cambridge, Oxford, Toronto, PUC Chile | Botón bajo el zoom. Necesita https en el celular. |
 | Ficha en un panel, con foto | Cambridge, Toronto, Google Maps | Al tocar un lugar, su ficha se abre en el panel lateral (en el celular, en una hoja que sube desde abajo); el mapa lo resalta y lo deja a la vista, sin taparlo. Arriba va la foto panorámica de su vista 360°. |
 | Metadatos y fuentes | Cambridge (licencia, versión, exactitud) | Pestaña *Capas* → *Metadatos y fuentes*, con el % de datos verificados en campo. |
@@ -105,7 +107,7 @@ Se dejaron fuera por tiempo: plano con la posición y el cono de visión dentro 
 ## 4. ArcMap
 
 1. **Add Data** → `datos/shp/rect3_*.shp`. Ya vienen en GCS_WGS_1984 (archivo `.prj`) y con acentos correctos (archivo `.cpg`).
-2. **Symbology → Categories → Unique values** por `TIPO` o `CATEGORIA`, con los colores de la leyenda de la app.
+2. **Symbology → Categories → Unique values** por `TIPO` o `CATEGORIA`, con los colores de la leyenda de la app. El plano de la planta baja (`rect3_plano_pb.shp`) va debajo de todo, por `CLASE`: muro y columna gris oscuro, galería y puerta beige, patio verde claro, sala blanco; `ENLACE` dice qué elemento de la base cae en cada sala.
 3. Las superficies ya están en `AREA_M2` y las longitudes en `LONG_M`. Para mostrar el cálculo en ArcMap: *Calculate Geometry* sobre un campo nuevo (Area, metros cuadrados).
 4. **Layout View**: Insert → Legend, North Arrow, Scale Bar y Grid (Measured Grid en grados). La tabla se arma con `datos/tabla-infraestructura.csv` (Add Data → Open Attribute Table → Add Table to Layout).
 
@@ -127,7 +129,7 @@ Los shapefiles necesitan la librería pyshp (`python -m pip install pyshp`). Cad
 ## 6. Alcance, fuentes y decisiones
 
 - **Recorrido 360°**: las fotos son las del recorrido que la UAGRM publica en la página del museo (producción: visitasvirtualesbolivia.com). Como el proyecto es para el propio museo, se guardaron en `web/r360/` y se muestran con un visor escrito por el grupo; el reproductor original (3DVista) no se copió porque tiene licencia. Las salas se agruparon con los carteles y el menú del recorrido; las que no tienen nombre en el original quedan como «Exposiciones de planta baja» o «Galería de planta alta». Para rehacer el índice: `python scripts/r360_escenas.py` (con `--fotos` baja las fotos que falten).
-- **Fuentes**: contorno de la casona, calles, Plaza 24 de Septiembre y campus de la FINOR (Montero) de OpenStreetMap (verificados con la imagen satelital de Esri); nombres, siglas, servicios y contactos de las páginas oficiales de la UAGRM; **relevamiento de campo del 4-dic-2026** (croquis de la planta baja y hoja de relevamiento: pisos, responsables, baños, gradas, seguridad); nombres de las salas, del recorrido virtual 360° de la web del museo.
+- **Fuentes**: contorno de la casona, calles, Plaza 24 de Septiembre y campus de la FINOR (Montero) de OpenStreetMap (verificados con la imagen satelital de Esri); nombres, siglas, servicios y contactos de las páginas oficiales de la UAGRM; **relevamiento de campo del 4-dic-2026** (croquis de la planta baja y hoja de relevamiento: pisos, responsables, baños, gradas, seguridad); nombres de las salas, del recorrido virtual 360° de la web del museo; **plano arquitectónico de la planta baja** (dibujo CAD de la casona), calcado a mano en `scripts/plano_casona.py` y ubicado con las cuatro esquinas del predio (sus proporciones, 861 × 1072 px, coinciden con las del predio, 29,3 × 36,5 m).
 - **No se inventaron datos.** Lo confirmado en campo lleva `verificado_en = 2026-12-04`. Lo demás lo dice su campo *referencia* o *nota*:
   - Archivo, Biblioteca, Hemeroteca, salas, teatro (hoy sala de reuniones y conferencias), baños, gradas, ingreso y los dos patios (de cemento, con plantas en macetas): ubicados con el croquis de la planta baja;
   - Dirección, Centro de Estudios Cruceños y Cátedra Iberoamericana: primer piso (confirmado), pero el punto es aproximado (no hay croquis de la planta alta);
@@ -147,6 +149,6 @@ Los shapefiles necesitan la librería pyshp (`python -m pip install pyshp`). Cad
 - [ ] Lugar exacto del punto de encuentro y croquis de la planta alta (Dirección, Centro de Estudios Cruceños y Cátedra tienen punto aproximado).
 - [ ] Vista 360° de la Hemeroteca: no se encontró en el recorrido. Si está en alguna escena, agregar `MUSEO-MH-HEM` a esa zona en `scripts/r360_escenas.py` y volver a correrlo.
 - [ ] Al publicar cambios de la app, subir el número `?v=` de los archivos en `web/index.html` para que los navegadores no usen la versión vieja.
-- [x] Publicar la app con base de datos: AWS (`infra/aws/`).
+- [ ] Publicar la app con base de datos en AWS: los scripts están listos (`infra/aws/`); falta iniciar sesión (`aws login`) y ejecutar `bash infra/aws/desplegar.sh`.
 - [ ] Después de la evaluación, borrar lo de AWS para que no siga cobrando: `bash infra/aws/eliminar.sh`.
 - [ ] Escribir los nombres de los integrantes en el plano (se escriben directamente en la hoja del plano y quedan guardados en el navegador).

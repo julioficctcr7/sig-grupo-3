@@ -36,7 +36,8 @@ Unos 10 minutos en total. Antes de empezar: app abierta en el navegador desde la
    - Decir que el visor lo escribimos nosotros, que las fotos son del recorrido del museo, y que lo comparamos con los recorridos del Smithsonian, los Museos Vaticanos y el Rijksmuseum.
 6. **Detalles de mapa de campus** (30 s):
    - Tocar una oficina: la ficha se abre en el panel de la izquierda, como en el mapa de la Universidad de Cambridge; el mapa la resalta y no queda tapada. En el celular sale como una hoja desde abajo.
-   - Selector *Todos · PB · PA* arriba a la derecha.
+   - **Plano de la planta baja.** Acercar a la casona: aparece el plano arquitectónico con muros, galerías, patios con sus columnas y salas del color de su categoría; al acercar más salen los nombres. Tocar una sala (por ejemplo la Hemeroteca) abre su ficha.
+   - Selector *Todos · PB · PA* arriba a la derecha: en *PA* el plano de la planta baja se oculta.
    - *Compartir* en una ficha copia un enlace que abre directo esa oficina.
    - Pestaña Capas → *Metadatos y fuentes*, con el porcentaje de datos verificados en campo.
 7. **Plano.** Botón Plano: retícula de coordenadas, norte, escala, leyenda y tabla de infraestructura numerada. *Imprimir / Guardar PDF*.
@@ -45,7 +46,7 @@ Unos 10 minutos en total. Antes de empezar: app abierta en el navegador desde la
 
 1. **Base de datos en AWS.** PostgreSQL 17 + PostGIS + pgRouting en un servidor EC2 con Docker; la app la lee por una API REST (PostgREST, la misma que usa Supabase) y todo pasa por CloudFront con https. Mostrar el diagrama de `infra/aws/README.md` y, en la app, que el chip dice *Base: PostgreSQL en AWS* y que cada consulta dice *Calculado en PostGIS*. Las consultas de ejemplo están en `db/03_consultas_rect3.sql` (la 6 de superficies y la 10 de ruta).
 2. **Seguridad.** La API es de solo lectura (rol `anon`: escribir responde *permission denied*), la base no tiene puertos abiertos, al servidor solo entra CloudFront y no hay SSH. Todo el servidor se crea con un comando (CloudFormation) y se respalda solo cada día.
-3. **ArcMap.** Los mismos datos como shapefiles en GCS_WGS_1984, simbolizados por categoría, con el layout del plano.
+3. **ArcMap.** Los mismos datos como shapefiles en GCS_WGS_1984, simbolizados por categoría, con el plano de la planta baja (`rect3_plano_pb`) debajo y el layout del plano.
 4. **Cierre.** Hallazgo del relevamiento: el museo **no tiene extintores**, botiquín ni salida de emergencia, aunque recibe público. Qué falta: croquis de la planta alta y la oficina exacta de UNAMAZ en Montero. Con la hoja de relevamiento se cargan desde la app en minutos.
 
 ## Preguntas probables
@@ -62,5 +63,6 @@ Unos 10 minutos en total. Antes de empezar: app abierta en el navegador desde la
 | ¿Dónde está UNAMAZ? | En la UAGRM de Montero (FINOR), según nos informaron en el Museo. El punto es aproximado (edificio principal de la FINOR): falta confirmar la oficina. Por eso el plano encuadra el museo y la tabla lista a UNAMAZ con sus coordenadas. |
 | ¿Ustedes hicieron el recorrido 360°? | Las fotos son del recorrido que publica la UAGRM (producción: visitasvirtualesbolivia.com); el proyecto es para el museo. El visor sí es nuestro: un cubo de 6 caras con CSS 3D, sin librerías. Las 101 escenas están agrupadas en 13 salas y enlazadas con la base de datos. |
 | ¿En qué se basaron para el diseño? | Comparamos la app con los mapas de campus de Cambridge, Oxford, Toronto, Stanford y PUC Chile (enlace directo, selector de planta, ubicarme, metadatos) y con los recorridos del Smithsonian, Vaticano, Rijksmuseum y Google Arts & Culture (tira de salas, sala anterior/siguiente, ficha junto a la foto). La lista está en el README. |
+| ¿De dónde sale el plano de la casona? | Del plano arquitectónico de la planta baja (dibujo CAD). Lo calcamos como rectángulos y lo ubicamos en WGS84 con las cuatro esquinas del predio: las proporciones del dibujo y del predio coinciden (29,3 × 36,5 m). Cada sala queda enlazada con el ambiente de la base que cae adentro; también está como shapefile para ArcMap (`rect3_plano_pb`). |
 | ¿Por qué los patios son «Plaza»? | El catálogo común no tiene «patio»; usamos el tipo de espacio abierto más cercano y lo explicamos en la nota. Son de cemento, con plantas en macetas. |
 | ¿Cómo se integra con los otros grupos? | Mismo modelo SQL, códigos únicos y `grupo_id` en cada fila: se pueden juntar en una sola base sin choques. |
