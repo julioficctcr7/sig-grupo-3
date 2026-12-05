@@ -10,6 +10,16 @@ Parameters:
     Default: julioficctcr7/sig-grupo-3
     AllowedPattern: '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
     Description: Repositorio de GitHub (dueño/nombre) que puede desplegar.
+  IdDuenio:
+    Type: String
+    Default: ''
+    AllowedPattern: '^[0-9]*$'
+    Description: Número del dueño en GitHub (lo busca github.sh). GitHub lo incluye en el token.
+  IdRepositorio:
+    Type: String
+    Default: ''
+    AllowedPattern: '^[0-9]*$'
+    Description: Número del repositorio en GitHub (lo busca github.sh). No cambia aunque se renombre.
   Rama:
     Type: String
     Default: main
@@ -25,6 +35,7 @@ Parameters:
 
 Conditions:
   CrearProveedor: !Equals [!Ref ProveedorExistente, '']
+  ConIds: !And [!Not [!Equals [!Ref IdDuenio, '']], !Not [!Equals [!Ref IdRepositorio, '']]]
 
 Resources:
   # Permite que AWS confíe en los tokens que GitHub Actions emite para cada ejecución.
@@ -110,10 +121,20 @@ Resources:
             Principal:
               Federated: !If [CrearProveedor, !Ref ProveedorGitHub, !Ref ProveedorExistente]
             Action: sts:AssumeRoleWithWebIdentity
+            # GitHub manda el repositorio con sus números (dueño@id/repo@id): así el acceso es solo
+            # de ESTE repositorio, aunque alguien cree otro con el mismo nombre. También se acepta el
+            # formato clásico, solo con nombres, por si GitHub vuelve a usarlo.
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub 'repo:${Repositorio}:ref:refs/heads/${Rama}'
+                token.actions.githubusercontent.com:sub: !If
+                  - ConIds
+                  - - !Sub
+                      - 'repo:${Duenio}@${IdDuenio}/${Nombre}@${IdRepositorio}:ref:refs/heads/${Rama}'
+                      - Duenio: !Select [0, !Split ['/', !Ref Repositorio]]
+                        Nombre: !Select [1, !Split ['/', !Ref Repositorio]]
+                    - !Sub 'repo:${Repositorio}:ref:refs/heads/${Rama}'
+                  - - !Sub 'repo:${Repositorio}:ref:refs/heads/${Rama}'
       Policies:
         - PolicyName: desplegar
           PolicyDocument:

@@ -33,9 +33,17 @@ if [ -n "$EXISTE" ] && [ "$EXISTE" != "None" ]; then
   [ "$PROV" = "None" ] && PROV=""
 fi
 
+# Números del dueño y del repositorio (GitHub los pone en el token; no cambian con un renombre).
+INFO=$(curl -s "https://api.github.com/repos/$REPOSITORIO")
+ID_REPO=$(echo "$INFO" | tr -d '\r\n ' | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+ID_DUENIO=$(echo "$INFO" | tr -d '\r\n ' | grep -o '"owner":{[^}]*' | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+[ -n "$ID_REPO" ] && [ -n "$ID_DUENIO" ] || { echo "No se pudo leer $REPOSITORIO en api.github.com" >&2; exit 1; }
+echo "Repositorio $REPOSITORIO (dueño $ID_DUENIO, repositorio $ID_REPO)"
+
 aws cloudformation deploy --stack-name "$PILA-github" --template-file infra/aws/github.yaml \
   --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset \
   --parameter-overrides "Repositorio=$REPOSITORIO" "Pila=$PILA" "ProveedorExistente=$PROV" \
+                        "IdDuenio=$ID_DUENIO" "IdRepositorio=$ID_REPO" \
   --tags Proyecto=sig-grupo-3 Materia=INF442-SA
 
 ROL=$(q cloudformation describe-stacks --stack-name "$PILA-github" --query "Stacks[0].Outputs[?OutputKey=='RolGitHub'].OutputValue")

@@ -107,7 +107,7 @@ y el ARN que muestra se guarda en GitHub: *Settings → Secrets and variables �
 | Qué crea `github.yaml` | Para qué | Límites |
 | --- | --- | --- |
 | Proveedor OIDC `token.actions.githubusercontent.com` | AWS confía en los tokens de GitHub Actions | — |
-| Rol `sig-grupo-3-github` | Lo asume GitHub Actions | Solo la rama `main` de `julioficctcr7/sig-grupo-3`. Puede actualizar la pila `sig-grupo-3`, subir `web/` y `servidor/` al bucket, ejecutar comandos solo en el servidor con la etiqueta `Proyecto=sig-grupo-3` y limpiar la caché de CloudFront. No puede borrar la pila, leer los respaldos ni crear usuarios o claves. |
+| Rol `sig-grupo-3-github` | Lo asume GitHub Actions | Solo la rama `main` de `julioficctcr7/sig-grupo-3`, reconocido también por los números de dueño y repositorio que GitHub pone en el token (otro repositorio con el mismo nombre no entra). Puede actualizar la pila `sig-grupo-3`, subir `web/` y `servidor/` al bucket, ejecutar comandos solo en el servidor con la etiqueta `Proyecto=sig-grupo-3` y limpiar la caché de CloudFront. No puede borrar la pila, leer los respaldos ni crear usuarios o claves. |
 | Rol `sig-grupo-3-cloudformation` | CloudFormation crea o cambia los recursos de la plantilla con él | Solo puede tocar los roles de la app (`sig-grupo-3-Rol…`) y adjuntarles únicamente las dos políticas de AWS que usa la plantilla (no puede darse permisos de administrador). |
 
 Los registros de Actions son públicos (el repositorio es público): `desplegar.sh` muestra solo los últimos 4 dígitos de la cuenta y las contraseñas nunca salen del servidor.
