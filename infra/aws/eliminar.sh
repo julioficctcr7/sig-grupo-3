@@ -23,7 +23,8 @@ salida() { q cloudformation describe-stacks --stack-name "$PILA" --query "Stacks
 
 BUCKET=$(salida Bucket); POLITICA=$(salida PoliticaCopias)
 echo "Se borrará la pila «$PILA» de la cuenta $(q sts get-caller-identity --query Account) ($REGION):"
-echo "  servidor, base de datos, API, sitio web, CloudFront, bucket $BUCKET y las copias del disco."
+echo "  servidor, base de datos, API, sitio web, CloudFront, bucket $BUCKET, las copias del disco"
+echo "  y el acceso de GitHub Actions (pila $PILA-github), para que un push no vuelva a crear todo."
 read -r -p "Escriba el nombre de la pila para confirmar: " RESPUESTA
 [ "$RESPUESTA" = "$PILA" ] || { echo "Cancelado."; exit 1; }
 
@@ -44,5 +45,11 @@ if [ -n "$POLITICA" ] && [ "$POLITICA" != "None" ]; then
                --filters "Name=tag:aws:dlm:lifecycle-policy-id,Values=$POLITICA" --query 'Snapshots[].SnapshotId'); do
     aws ec2 delete-snapshot --snapshot-id "$s" && echo "   $s"
   done
+fi
+# Al final (la pila de la app puede usar su rol de CloudFormation para borrarse).
+if aws cloudformation describe-stacks --stack-name "$PILA-github" >/dev/null 2>&1; then
+  echo "== Borrando el acceso de GitHub Actions ($PILA-github)"
+  aws cloudformation delete-stack --stack-name "$PILA-github"
+  aws cloudformation wait stack-delete-complete --stack-name "$PILA-github"
 fi
 echo "Listo: no queda nada de la pila $PILA."

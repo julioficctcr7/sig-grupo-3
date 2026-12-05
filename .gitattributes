@@ -10,3 +10,5 @@
 *.shp  binary
 *.shx  binary
 *.dbf  binary
+Caddyfile text eol=lf
+*.yml text eol=lf

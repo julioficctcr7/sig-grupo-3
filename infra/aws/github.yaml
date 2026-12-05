@@ -1,0 +1,185 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  SIG UAGRM - Grupo 3. Acceso de GitHub Actions a AWS para el despliegue automatico: OIDC, sin claves
+  guardadas en GitHub. Solo la rama main del repositorio puede usarlo, y solo para actualizar la pila de la app.
+  Se crea una vez con infra/aws/github.sh.
+
+Parameters:
+  Repositorio:
+    Type: String
+    Default: julioficctcr7/sig-grupo-3
+    AllowedPattern: '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
+    Description: Repositorio de GitHub (dueño/nombre) que puede desplegar.
+  Rama:
+    Type: String
+    Default: main
+    Description: Única rama que puede desplegar.
+  Pila:
+    Type: String
+    Default: sig-grupo-3
+    Description: Pila de la app (infra/aws/plantilla.yaml) que GitHub Actions actualiza.
+  ProveedorExistente:
+    Type: String
+    Default: ''
+    Description: ARN del proveedor OIDC de GitHub si la cuenta ya tiene uno (vacío = se crea).
+
+Conditions:
+  CrearProveedor: !Equals [!Ref ProveedorExistente, '']
+
+Resources:
+  # Permite que AWS confíe en los tokens que GitHub Actions emite para cada ejecución.
+  ProveedorGitHub:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CrearProveedor
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  # Rol con el que CloudFormation crea y cambia los recursos de la app (lo usa solo CloudFormation).
+  RolCloudFormation:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${Pila}-cloudformation'
+      Description: CloudFormation actualiza los recursos de la app del SIG
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudformation.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: recursos-de-la-app
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ServiciosDeLaPlantilla
+                Effect: Allow
+                Action: ['ec2:*', 's3:*', 'cloudfront:*', 'dlm:*', 'ssm:GetParameter', 'ssm:GetParameters']
+                Resource: '*'
+              # Solo los roles que crea la plantilla (sig-grupo-3-Rol…), nunca este ni el de GitHub.
+              - Sid: RolesDeLaApp
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:UpdateRole
+                  - iam:UpdateRoleDescription
+                  - iam:UpdateAssumeRolePolicy
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:PutRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:ListAttachedRolePolicies
+                  - iam:ListInstanceProfilesForRole
+                  - iam:PassRole
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${Pila}-Rol*'
+              - Sid: SoloPoliticasConocidas
+                Effect: Allow
+                Action: [iam:AttachRolePolicy, iam:DetachRolePolicy]
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${Pila}-Rol*'
+                Condition:
+                  ArnEquals:
+                    iam:PolicyARN:
+                      - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+                      - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSDataLifecycleManagerServiceRole'
+              - Sid: PerfilDelServidor
+                Effect: Allow
+                Action:
+                  - iam:CreateInstanceProfile
+                  - iam:DeleteInstanceProfile
+                  - iam:GetInstanceProfile
+                  - iam:AddRoleToInstanceProfile
+                  - iam:RemoveRoleFromInstanceProfile
+                  - iam:TagInstanceProfile
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:instance-profile/${Pila}-*'
+
+  # Rol que asume GitHub Actions: lo justo para correr infra/aws/desplegar.sh.
+  RolGitHub:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${Pila}-github'
+      Description: GitHub Actions despliega la app del SIG (solo la rama indicada del repositorio)
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If [CrearProveedor, !Ref ProveedorGitHub, !Ref ProveedorExistente]
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub 'repo:${Repositorio}:ref:refs/heads/${Rama}'
+      Policies:
+        - PolicyName: desplegar
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: PilaDeLaApp
+                Effect: Allow
+                Action:
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStackResource
+                  - cloudformation:DescribeStackResources
+                  - cloudformation:GetTemplate
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DeleteChangeSet
+                  - cloudformation:ListChangeSets
+                Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${Pila}/*'
+              - Sid: Lecturas
+                Effect: Allow
+                Action:
+                  - cloudformation:GetTemplateSummary
+                  - cloudformation:ValidateTemplate
+                  - ec2:DescribeVpcs
+                  - ec2:DescribeSubnets
+                  - ec2:DescribeInstanceTypeOfferings
+                  - ec2:DescribeManagedPrefixLists
+                  - ssm:DescribeInstanceInformation
+                  - ssm:GetCommandInvocation
+                  - ssm:ListCommandInvocations
+                Resource: '*'
+              - Sid: UsarElRolDeCloudFormation
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt RolCloudFormation.Arn
+                Condition:
+                  StringEquals: {iam:PassedToService: cloudformation.amazonaws.com}
+              - Sid: ListarBucket
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${Pila}-bucket-*'
+              - Sid: SubirPaginaEInstalacion
+                Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:s3:::${Pila}-bucket-*/web/*'
+                  - !Sub 'arn:${AWS::Partition}:s3:::${Pila}-bucket-*/servidor/*'
+              - Sid: InstalarEnElServidorDeLaApp
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals: {ssm:resourceTag/Proyecto: sig-grupo-3}
+              - Sid: SoloComandosDeShell
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}::document/AWS-RunShellScript'
+              - Sid: LimpiarCacheDeCloudFront
+                Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/*'
+
+Outputs:
+  RolGitHub:
+    Description: Va en GitHub → Settings → Secrets and variables → Actions → secreto AWS_ROLE_ARN
+    Value: !GetAtt RolGitHub.Arn
+  RolCloudFormation:
+    Value: !GetAtt RolCloudFormation.Arn

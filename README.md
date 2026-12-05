@@ -16,6 +16,9 @@ Todo está en WGS84 (EPSG:4326) y sigue el modelo de datos común del grupo 2 (P
 | `db/03_consultas_rect3.sql` | Funciones de la app (`rect3_capas`, `rect3_dentro_de`, `rect3_cercanos`) y 12 consultas de ejemplo para la presentación. |
 | `web/` | La app web (HTML y JavaScript, sin instalar nada). Funciona con la base en AWS o en Supabase o, sin conexión, con `web/data/rect3.js`. |
 | `infra/aws/` | Publicación en AWS: plantilla de CloudFormation, scripts para desplegar, ejecutar SQL y borrar todo, e instalación del servidor. Ver `infra/aws/README.md`. |
+| `infra/local/levantar.sh` | Levanta en Docker la misma base, API y app que en AWS (<http://localhost:8643>) y corre las pruebas. |
+| `infra/probar.sh` | Pruebas de la app y la API (página, consultas espaciales, ruta y que nadie pueda escribir). Las mismas en local, en GitHub Actions y en AWS. |
+| `.github/workflows/desplegar.yml` | GitHub Actions: prueba cada cambio y, si llega a `main` y pasa, lo despliega solo en AWS. |
 | `web/js/visor360.js` | Visor 360° propio (sin librerías): cubo de 6 caras con CSS 3D, flechas entre escenas, carteles, zoom, giro automático, pantalla completa. |
 | `web/js/recorrido.js` | El recorrido dentro de la app: salas con miniaturas, sala anterior/siguiente, ficha de la sala con los datos del SIG, enlace directo. |
 | `web/r360/` | Las 101 escenas 360° del museo (caras `.avif`, unos 32 MB) y su índice `escenas.js`. |
@@ -67,6 +70,20 @@ python -m http.server 8642 --directory web
 y abrir <http://localhost:8642>. Sin Supabase configurado, la app usa los datos locales y las consultas se calculan en el navegador.
 
 Para usarla en el celular (GPS) tiene que estar publicada con **https**: la versión de AWS ya lo está, en <https://sigmuseo.duckdns.org>.
+
+### Flujo de trabajo: probar en local → GitHub → AWS solo
+
+1. **Probar en local** con la misma base y API que en AWS (necesita Docker Desktop):
+
+   ```powershell
+   bash infra/local/levantar.sh
+   ```
+
+   Levanta PostgreSQL + PostGIS + pgRouting, la API y la app en <http://localhost:8643> (arriba dice *Base: PostgreSQL local (Docker)*) y corre las pruebas de `infra/probar.sh`. Al cambiar algo en `web/` basta recargar la página; al cambiar los datos o el SQL, volver a ejecutarlo. Para apagar: `bash infra/local/levantar.sh detener`.
+2. **Subir a GitHub** (`git push` a `main`). GitHub Actions (pestaña *Actions* del repositorio) repite las mismas pruebas en Docker y, si pasan, **despliega solo en AWS** y vuelve a probar la app publicada. Un cambio que rompe las pruebas no llega a AWS. Los cambios solo de documentación (`*.md`, `docs/`) no despliegan.
+3. Ver el resultado en <https://sigmuseo.duckdns.org> unos 4 minutos después.
+
+GitHub entra a AWS sin claves guardadas (OIDC): el acceso se creó una vez con `bash infra/aws/github.sh` y solo sirve para la rama `main` de este repositorio. Detalle en [`infra/aws/README.md`](infra/aws/README.md#despliegue-automático-github-actions).
 
 ## 3. Qué pide el docente y dónde está
 

@@ -89,6 +89,29 @@ El script:
 
 Se puede volver a ejecutar cuando se quiera: no duplica nada.
 
+### Despliegue automático (GitHub Actions)
+
+Cada `git push` a `main` corre `.github/workflows/desplegar.yml`:
+
+1. **probar**: en una máquina de GitHub levanta con Docker la misma base, API y app (`infra/local/levantar.sh`) y corre `infra/probar.sh`; también revisa los scripts y las plantillas (`cfn-lint`). Corre además en cada pull request.
+2. **desplegar**: solo si las pruebas pasaron y el cambio está en `main`. Entra a AWS con un token de GitHub de corta duración (OIDC: **no hay claves de AWS guardadas en GitHub**), corre `desplegar.sh` y prueba la app publicada.
+
+El acceso se crea una sola vez, con sesión iniciada:
+
+```bash
+bash infra/aws/github.sh
+```
+
+y el ARN que muestra se guarda en GitHub: *Settings → Secrets and variables → Actions → New repository secret*, nombre `AWS_ROLE_ARN`.
+
+| Qué crea `github.yaml` | Para qué | Límites |
+| --- | --- | --- |
+| Proveedor OIDC `token.actions.githubusercontent.com` | AWS confía en los tokens de GitHub Actions | — |
+| Rol `sig-grupo-3-github` | Lo asume GitHub Actions | Solo la rama `main` de `julioficctcr7/sig-grupo-3`. Puede actualizar la pila `sig-grupo-3`, subir `web/` y `servidor/` al bucket, ejecutar comandos solo en el servidor con la etiqueta `Proyecto=sig-grupo-3` y limpiar la caché de CloudFront. No puede borrar la pila, leer los respaldos ni crear usuarios o claves. |
+| Rol `sig-grupo-3-cloudformation` | CloudFormation crea o cambia los recursos de la plantilla con él | Solo puede tocar los roles de la app (`sig-grupo-3-Rol…`) y adjuntarles únicamente las dos políticas de AWS que usa la plantilla (no puede darse permisos de administrador). |
+
+Los registros de Actions son públicos (el repositorio es público): `desplegar.sh` muestra solo los últimos 4 dígitos de la cuenta y las contraseñas nunca salen del servidor.
+
 ### Nombre propio con DuckDNS
 
 1. En [duckdns.org](https://www.duckdns.org), crear el subdominio y poner en *current ip* la IP fija del servidor (la muestra el script, o en la consola: salida `IpServidor` de la pila). No instalar el actualizador automático de DuckDNS en una computadora: pondría la IP de esa conexión.
@@ -139,14 +162,15 @@ sudo docker exec -it sig-db psql -U postgres -d sig
 bash infra/aws/eliminar.sh
 ```
 
-Pide escribir el nombre de la pila para confirmar. Antes descarga las copias de la base a `respaldos-aws/`; después vacía el bucket, borra la pila (servidor, disco, IP, CloudFront, bucket, permisos) y las copias del disco. No se puede deshacer.
+Pide escribir el nombre de la pila para confirmar. Antes descarga las copias de la base a `respaldos-aws/`; después vacía el bucket, borra la pila (servidor, disco, IP, CloudFront, bucket, permisos), las copias del disco y, al final, el acceso de GitHub Actions (para que un `git push` posterior no vuelva a crear todo). No se puede deshacer. El nombre de DuckDNS queda apuntando a una IP que ya no es nuestra: conviene borrarlo en duckdns.org.
 
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
 | `plantilla.yaml` | CloudFormation: S3, CloudFront (con la función que quita `/rest`), grupo de seguridad, permisos IAM, EC2, IP fija y copias diarias. Revisado con `cfn-lint`. |
-| `desplegar.sh` | Crea o actualiza todo y lo prueba. |
+| `desplegar.sh` | Crea o actualiza todo y lo prueba (con `infra/probar.sh`). Lo corre GitHub Actions en cada cambio en `main`. |
+| `github.yaml`, `github.sh` | Acceso de GitHub Actions a AWS por OIDC (sin claves), solo para la rama `main`. Se crea una vez. |
 | `ejecutar_sql.sh` | Ejecuta un archivo SQL en la base del servidor (por Systems Manager). |
 | `eliminar.sh` | Borra todo, con confirmación. |
 | `servidor/instalar.sh` | Corre en el servidor: contenedores, carga de la base, permisos, API y respaldo diario. Se probó en local con las mismas imágenes de Docker. |

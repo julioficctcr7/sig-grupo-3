@@ -24,3 +24,6 @@ venv/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Pruebas locales (infra/local/levantar.sh): contraseñas y archivos de instalación
+.local/

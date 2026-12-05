@@ -11,7 +11,9 @@
 #   Uso:        bash infra/aws/desplegar.sh
 #               DOMINIO=sigmuseo.duckdns.org bash infra/aws/desplegar.sh   (nombre propio con https)
 #   Variables:  PILA (sig-grupo-3), AWS_REGION (us-east-1), TIPO_INSTANCIA (t3.micro),
-#               DOMINIO (se recuerda en la pila; DOMINIO=quitar lo saca)
+#               DOMINIO (se recuerda en la pila; DOMINIO=quitar lo saca),
+#               CFN_ROL (rol con el que CloudFormation crea los recursos; lo usa GitHub Actions)
+#   Lo ejecuta GitHub Actions en cada cambio en main (.github/workflows/desplegar.yml).
 # =============================================================================
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 AWS_PAGER=""          # Git Bash: no tocar rutas como /rest/* o /aws/...
@@ -35,11 +37,23 @@ q() { aws "$@" --output text | tr -d '\r'; }
 paso() { printf '\n== %s\n' "$*"; }
 salida() { q cloudformation describe-stacks --stack-name "$PILA" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue"; }
 # IP a la que apunta un nombre, preguntando a un DNS público (sin la caché de la propia máquina)
-ip_de() { nslookup "$1" 1.1.1.1 2>/dev/null | tr -d '\r' | awk '/^Name|^Nombre/{n=1} n && /Address/{print $NF}' | tail -1; }
+ip_de() {
+  if command -v nslookup >/dev/null 2>&1; then
+    nslookup "$1" 1.1.1.1 2>/dev/null | tr -d '\r' | awk '/^Name|^Nombre/{n=1} n && /Address/{print $NF}' | tail -1
+  else
+    getent ahostsv4 "$1" 2>/dev/null | awk 'NR==1{print $1}'
+  fi
+}
 
 paso "Cuenta y región"
 CUENTA=$(q sts get-caller-identity --query Account) || { echo "Inicie sesión primero: aws login" >&2; exit 1; }
-echo "Cuenta $CUENTA, región $REGION, pila $PILA"
+echo "Cuenta …${CUENTA: -4}, región $REGION, pila $PILA"    # sin el número completo: los registros de GitHub son públicos
+ROL_CFN=""
+case "${CFN_ROL:-}" in
+  "")     ;;
+  arn:*)  ROL_CFN="$CFN_ROL" ;;
+  *)      ROL_CFN="arn:aws:iam::$CUENTA:role/$CFN_ROL" ;;
+esac
 
 paso "Red y parámetros"
 EXISTE=$(q cloudformation describe-stacks --stack-name "$PILA" --query 'Stacks[0].StackStatus' 2>/dev/null || true)
@@ -77,7 +91,7 @@ esac
 paso "Pila de CloudFormation (la primera vez tarda 5-15 minutos por CloudFront)"
 aws cloudformation deploy --stack-name "$PILA" --template-file infra/aws/plantilla.yaml \
   --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
-  --parameter-overrides "${PARAMS[@]}" \
+  --parameter-overrides "${PARAMS[@]}" ${ROL_CFN:+--role-arn "$ROL_CFN"} \
   --tags Proyecto=sig-grupo-3 Materia=INF442-SA
 BUCKET=$(salida Bucket); SERVIDOR=$(salida ServidorId); DIST=$(salida DistribucionId); URL=$(salida Url)
 IP=$(salida IpServidor); DOM=$(salida Dominio); [ "$DOM" = "None" ] && DOM=""
@@ -167,14 +181,9 @@ INV=$(q cloudfront create-invalidation --distribution-id "$DIST" --paths '/*' --
 aws cloudfront wait invalidation-completed --distribution-id "$DIST" --id "$INV"
 
 paso "Prueba"
-probar() {   # $1 = dirección base
-  curl -sf -o /dev/null "$1/" && echo "Página ($1): OK" || { echo "Página ($1): no responde"; return 1; }
-  RESP=$(curl -sf -X POST "$1/rest/rpc/rect3_capas" -H 'Content-Type: application/json' -d '{"p_grupo": 3}') \
-    && echo "API ($1): OK, ${#RESP} bytes" || { echo "API ($1): no responde"; return 1; }
-}
-probar "$URL"
+bash infra/probar.sh "$URL"                       # las mismas pruebas que en local y en GitHub Actions
 if [ -n "$DOM" ]; then
   # El nombre propio depende de DuckDNS (u otro) y del certificado: si falla, no se corta el despliegue.
-  for _ in 1 2 3 4 5 6; do probar "https://$DOM" && break; sleep 10; done || true
+  for _ in 1 2 3 4 5 6; do bash infra/probar.sh "https://$DOM" && break; sleep 10; done || true
 fi
 printf '\nListo: %s%s\n' "$URL" "${DOM:+  y  https://$DOM}"

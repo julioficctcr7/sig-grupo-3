@@ -1,0 +1,66 @@
+# Pruebas en cada cambio y despliegue automático en AWS cuando el cambio llega a main.
+#   1. probar:    levanta en Docker la misma base, API y app que en AWS (infra/local/levantar.sh)
+#                 y corre las pruebas (infra/probar.sh). Corre también en los pull requests.
+#   2. desplegar: solo en main y si las pruebas pasaron. Entra a AWS sin claves guardadas (OIDC,
+#                 rol de infra/aws/github.yaml) y corre infra/aws/desplegar.sh, que vuelve a probar
+#                 la app publicada.
+# Se puede lanzar a mano en Actions → Probar y desplegar → Run workflow.
+name: Probar y desplegar
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probar:
+    name: Probar (Docker, igual que en AWS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar scripts y plantillas
+        run: |
+          for f in infra/*.sh infra/*/*.sh infra/aws/servidor/*.sh; do bash -n "$f"; done
+          pipx install cfn-lint >/dev/null
+          cfn-lint infra/aws/plantilla.yaml infra/aws/github.yaml
+
+      - name: Base, API y app en Docker, y pruebas
+        run: bash infra/local/levantar.sh
+
+  desplegar:
+    name: Desplegar en AWS
+    needs: probar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write          # token de GitHub para entrar a AWS (OIDC), sin claves guardadas
+    concurrency:
+      group: desplegar-aws     # nunca dos despliegues a la vez
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Entrar a AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: github-${{ github.run_id }}
+          aws-region: us-east-1
+
+      - name: Desplegar y probar la app publicada
+        run: bash infra/aws/desplegar.sh
+        env:
+          CFN_ROL: sig-grupo-3-cloudformation

@@ -1,0 +1,19 @@
+# App local para pruebas (infra/local/levantar.sh): la misma carpeta web/ que se publica,
+# sin caché para ver los cambios al recargar, y la API en /rest como en AWS.
+:80 {
+	encode zstd gzip
+	header Cache-Control "no-cache"
+
+	handle_path /rest/* {
+		reverse_proxy sig-api:3000
+	}
+	# config.js propio de las pruebas (el del repositorio no se toca)
+	handle /js/config.js {
+		root * /etc/sig-local
+		file_server
+	}
+	handle {
+		root * /srv
+		file_server
+	}
+}
