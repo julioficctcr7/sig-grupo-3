@@ -1,0 +1,58 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH",
+    "nombre": "Casona del Museo de Historia",
+    "alias": [
+     "Museo de Historia",
+     "Museo de Historia Regional",
+     "Casa Gutiérrez Jiménez"
+    ],
+    "sede": "MUSEO",
+    "uso": "mixto",
+    "pisos": 2,
+    "ascensor": null,
+    "descripcion": "Casona de estilo Art Nouveau construida en la segunda década del siglo XX por la familia Gutiérrez Jiménez. Fue Contraloría Departamental y Unidad Sanitaria; el Estado la cedió a la UAGRM (D.S. 21499, 1986) para el Museo Regional y Archivo Histórico. Declarada Patrimonio Histórico Cultural (Ley N° 414, 2013). Está junto al Paraninfo Universitario. Relevamiento de campo (4-dic-2026): dos plantas. En la planta baja hay un patio principal y un patio trasero (de cemento, con plantas en macetas), salas de exposición, un teatro con dos camarines (hoy se usa como sala de reuniones y conferencias), el Archivo, la Biblioteca y la Hemeroteca, dos baños, tres depósitos y las gradas a la planta alta; la Dirección funciona en el primer piso. No tiene extintores, botiquín, salida de emergencia ni bebedero.",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -63.1830377,
+        -17.7828883
+       ],
+       [
+        -63.1830153,
+        -17.7832183
+       ],
+       [
+        -63.1832894,
+        -17.7832342
+       ],
+       [
+        -63.1833137,
+        -17.7828981
+       ],
+       [
+        -63.1830377,
+        -17.7828883
+       ]
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

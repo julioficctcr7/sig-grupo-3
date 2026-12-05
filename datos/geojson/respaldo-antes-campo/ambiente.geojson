@@ -1,0 +1,205 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-DIR",
+    "nombre": "Dirección del Museo de Historia",
+    "alias": [
+     "Museo de Historia",
+     "Dirección del Museo"
+    ],
+    "tipo": "OFICINA",
+    "unidad": "MUSEO",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": null,
+    "referencia": "Posición provisional dentro de la casona: confirmar con el croquis de campo.",
+    "encargado": null,
+    "telefono": "3346220",
+    "horario": null,
+    "servicios": [
+     "Información al visitante",
+     "Atención de solicitudes"
+    ],
+    "descripcion": "Oficina de la dirección del Museo de Historia (dependiente del Rectorado).",
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832396,
+     -17.7829587
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-AH",
+    "nombre": "Archivo Histórico",
+    "alias": [
+     "Archivo Histórico Regional"
+    ],
+    "tipo": "OFICINA",
+    "unidad": "MUSEO-AH",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": null,
+    "referencia": "Posición provisional dentro de la casona: confirmar con el croquis de campo.",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Consulta de documentos históricos"
+    ],
+    "descripcion": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1830886,
+     -17.7829587
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-BH",
+    "nombre": "Biblioteca Histórica",
+    "alias": [],
+    "tipo": "BIBLIOTECA",
+    "unidad": "MUSEO-BH",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": null,
+    "referencia": "Posición provisional dentro de la casona: confirmar con el croquis de campo.",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Consulta en sala"
+    ],
+    "descripcion": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832396,
+     -17.7830582
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-HEM",
+    "nombre": "Hemeroteca",
+    "alias": [
+     "Hemeroteca histórica"
+    ],
+    "tipo": "BIBLIOTECA",
+    "unidad": "MUSEO-HEM",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": null,
+    "referencia": "Posición provisional dentro de la casona: confirmar con el croquis de campo.",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Consulta de periódicos históricos"
+    ],
+    "descripcion": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1830886,
+     -17.7830582
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-CEC",
+    "nombre": "Centro de Estudios Cruceños",
+    "alias": [
+     "CEC"
+    ],
+    "tipo": "INVESTIGACION",
+    "unidad": "MUSEO-CEC",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": null,
+    "referencia": "Posición provisional dentro de la casona: confirmar con el croquis de campo.",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Investigación",
+     "Máster en Estudios Cruceños"
+    ],
+    "descripcion": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832396,
+     -17.7831577
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-CIHP",
+    "nombre": "Cátedra Iberoamericana de Historia y Política",
+    "alias": [
+     "Cátedra Iberoamericana",
+     "UAGRM - Universidad Complutense"
+    ],
+    "tipo": "INVESTIGACION",
+    "unidad": "MUSEO-CIHP",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": null,
+    "referencia": "Posición provisional dentro de la casona: confirmar con el croquis de campo.",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Investigación"
+    ],
+    "descripcion": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1830886,
+     -17.7831577
+    ]
+   }
+  }
+ ]
+}

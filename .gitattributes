@@ -1,0 +1,12 @@
+* text=auto
+# Se ejecutan en Linux (servidor de AWS): siempre con finales de línea LF
+*.sh  text eol=lf
+*.sql text eol=lf
+*.yaml text eol=lf
+# Binarios
+*.avif binary
+*.png  binary
+*.pdf  binary
+*.shp  binary
+*.shx  binary
+*.dbf  binary

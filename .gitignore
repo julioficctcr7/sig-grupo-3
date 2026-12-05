@@ -1,0 +1,26 @@
+# Copia del recorrido original (3DVista): no se publica; scripts/r360_escenas.py la vuelve a bajar
+datos/r360_fuente/
+
+# Despliegue en AWS: archivos temporales y respaldos descargados
+infra/aws/.salida/
+respaldos-aws/
+
+# Secretos: nunca al repositorio
+.env
+*.env
+*.pem
+*.key
+.aws/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Herramientas locales y sistema
+.claude/
+.vscode/
+Thumbs.db
+desktop.ini
+.DS_Store

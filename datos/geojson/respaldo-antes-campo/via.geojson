@@ -1,0 +1,220 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "CENTRO-V001",
+    "tipo": "CALLE",
+    "nombre": "Calle Junín (Libertad - 21 de Mayo)",
+    "sede": null,
+    "superficie": null,
+    "techado": null,
+    "accesible": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1826923,
+      -17.7828082
+     ],
+     [
+      -63.1827515,
+      -17.7828098
+     ],
+     [
+      -63.1837655,
+      -17.7828752
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "CENTRO-V002",
+    "tipo": "CALLE",
+    "nombre": "Calle Libertad (Junín - Ayacucho)",
+    "sede": null,
+    "superficie": null,
+    "techado": null,
+    "accesible": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1826923,
+      -17.7828082
+     ],
+     [
+      -63.1826881,
+      -17.7828557
+     ],
+     [
+      -63.182608,
+      -17.7837639
+     ],
+     [
+      -63.1826029,
+      -17.7838279
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "CENTRO-V003",
+    "tipo": "ACERA",
+    "nombre": "Acera de la Calle Junín (esquina Libertad - puerta del Museo)",
+    "sede": null,
+    "superficie": null,
+    "techado": null,
+    "accesible": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1827254,
+      -17.7828683
+     ],
+     [
+      -63.1831698,
+      -17.7828839
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "CENTRO-V004",
+    "tipo": "ACERA",
+    "nombre": "Acera de la Calle Junín (puerta del Museo - esquina oeste)",
+    "sede": null,
+    "superficie": null,
+    "techado": null,
+    "accesible": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1831698,
+      -17.7828839
+     ],
+     [
+      -63.1833198,
+      -17.7828893
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "CENTRO-V005",
+    "tipo": "ACERA",
+    "nombre": "Cruce peatonal de la Calle Libertad",
+    "sede": null,
+    "superficie": null,
+    "techado": null,
+    "accesible": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1826386,
+      -17.7828683
+     ],
+     [
+      -63.1827254,
+      -17.7828683
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "CENTRO-V006",
+    "tipo": "SENDERO",
+    "nombre": "Ingreso a la plaza por la esquina Junín / Libertad",
+    "sede": null,
+    "superficie": null,
+    "techado": null,
+    "accesible": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1825831,
+      -17.7828784
+     ],
+     [
+      -63.1826386,
+      -17.7828683
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "CENTRO-V007",
+    "tipo": "SENDERO",
+    "nombre": "Sendero diagonal de la Plaza 24 de Septiembre",
+    "sede": null,
+    "superficie": null,
+    "techado": null,
+    "accesible": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1822133,
+      -17.7831706
+     ],
+     [
+      -63.1823302,
+      -17.7830783
+     ],
+     [
+      -63.1824352,
+      -17.7829952
+     ],
+     [
+      -63.1825831,
+      -17.7828784
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "CENTRO-PLAZA01",
+    "tipo": "PLAZA",
+    "nombre": "Plaza 24 de Septiembre",
+    "sede": null,
+    "unidad": null,
+    "material": null,
+    "capacidad": null,
+    "acceso": "publico",
+    "nota": "Plaza principal (espacio municipal). Se incluye como referencia: el Museo está a media cuadra.",
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -63.1825506,
+        -17.7838814
+       ],
+       [
+        -63.182647,
+        -17.7827709
+       ],
+       [
+        -63.1820209,
+        -17.782737
+       ],
+       [
+        -63.1817156,
+        -17.7827188
+       ],
+       [
+        -63.1816788,
+        -17.7826918
+       ],
+       [
+        -63.181588,
+        -17.7837859
+       ],
+       [
+        -63.1816869,
+        -17.7837939
+       ],
+       [
+        -63.1817704,
+        -17.7838008
+       ],
+       [
+        -63.1818595,
+        -17.7838081
+       ],
+       [
+        -63.1819584,
+        -17.7838161
+       ],
+       [
+        -63.1819872,
+        -17.7838178
+       ],
+       [
+        -63.1820291,
+        -17.7838204
+       ],
+       [
+        -63.1825193,
+        -17.7838582
+       ],
+       [
+        -63.1825506,
+        -17.7838814
+       ]
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

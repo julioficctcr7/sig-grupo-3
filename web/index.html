@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIG UAGRM · Rectorado (3)</title>
+  <meta name="description" content="Mapa de infraestructura de la UAGRM: oficinas administrativas del Rectorado (3) — Museo de Historia y sus unidades, UNAMAZ.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='13' r='9' fill='%231F6FEB'/%3E%3Cpath d='M16 30 9 18h14z' fill='%231F6FEB'/%3E%3Ccircle cx='16' cy='13' r='4' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css?v=20261205m">
+</head>
+<body>
+  <header class="barra">
+    <button id="btn-panel" class="btn-icono" aria-label="Mostrar u ocultar el panel" title="Panel">☰</button>
+    <div class="titulo">
+      <strong>SIG UAGRM</strong> · Oficinas administrativas del Rectorado (3)
+      <span class="sub">Museo de Historia y sus unidades · Centro de Estudios Amazónicos (UNAMAZ)</span>
+    </div>
+    <span id="fuente" class="chip" title="Origen de los datos">cargando…</span>
+    <button id="btn-360" class="btn" title="Recorrido virtual 360° del Museo de Historia">360°</button>
+    <button id="btn-plano" class="btn">Plano</button>
+  </header>
+
+  <main class="principal">
+    <aside id="panel" class="panel">
+      <nav class="pestanas" role="tablist">
+        <button role="tab" data-tab="buscar" class="activa">Buscar</button>
+        <button role="tab" data-tab="consultas">Consultas</button>
+        <button role="tab" data-tab="capas">Capas</button>
+        <button role="tab" data-tab="tabla">Tabla</button>
+        <button role="tab" data-tab="editar">Editar</button>
+      </nav>
+
+      <div id="aviso" class="aviso" hidden></div>
+
+      <!-- ===================== BUSCAR ===================== -->
+      <section class="tab" id="tab-buscar">
+        <label class="rotulo" for="q">¿Dónde queda…?</label>
+        <div class="fila">
+          <input id="q" type="search" placeholder="Hemeroteca, archivo, museo, UNAMAZ…" autocomplete="off">
+          <button id="btn-q" class="btn">Buscar</button>
+        </div>
+        <p class="ayuda">Busca por nombre, sigla, otros nombres, servicios y responsable. Responde con el texto y marca el lugar en el mapa.</p>
+        <div id="res-buscar" class="resultados"></div>
+        <h3 class="subtitulo">Unidades del grupo</h3>
+        <div id="organigrama" class="organigrama"></div>
+      </section>
+
+      <!-- ===================== CONSULTAS ===================== -->
+      <section class="tab" id="tab-consultas" hidden>
+        <details class="consulta" open>
+          <summary>1 · ¿Qué hay dentro de…?</summary>
+          <p class="ayuda">Consulta espacial: los ambientes y puntos que caen dentro de un polígono.</p>
+          <div class="fila"><select id="sel-poligono"></select><button id="btn-dentro" class="btn">Consultar</button></div>
+          <div id="res-dentro" class="resultados"></div>
+          <details class="sql"><summary>Ver SQL</summary><pre>select * from rect3_dentro_de('MUSEO-MH');
+-- por dentro:
+select a.nombre from v_ambiente a, edificio e
+where e.codigo = 'MUSEO-MH'
+  and st_dwithin(e.geom::geography, a.geom::geography, 1);</pre></details>
+        </details>
+
+        <details class="consulta">
+          <summary>2 · ¿Qué hay cerca de un punto?</summary>
+          <p class="ayuda">Consulta espacial por distancia (buffer). Elija el punto y el radio.</p>
+          <div class="fila"><label for="radio">Radio (m)</label><input id="radio" type="number" min="5" max="5000" step="5" value="100"></div>
+          <div class="botones">
+            <button class="btn" data-origen="mapa" data-consulta="cerca">Punto en el mapa</button>
+            <button class="btn" data-origen="gps" data-consulta="cerca">Mi ubicación</button>
+            <button class="btn" data-origen="plaza" data-consulta="cerca">Plaza 24 de Sept.</button>
+          </div>
+          <div id="res-cerca" class="resultados"></div>
+          <details class="sql"><summary>Ver SQL</summary><pre>select * from rect3_cercanos(-63.1821, -17.7832, 100);
+-- por dentro:
+select nombre, st_distance(geom::geography, p) metros
+from v_ambiente, st_makepoint(-63.1821, -17.7832)::geography p
+where st_dwithin(geom::geography, p, 100) order by metros;</pre></details>
+        </details>
+
+        <details class="consulta">
+          <summary>3 · ¿Cuál es la oficina más cercana?</summary>
+          <p class="ayuda">Distancia en línea recta desde su ubicación (o un punto del mapa) a la oficina más próxima.</p>
+          <div class="botones">
+            <button class="btn" data-origen="gps" data-consulta="cercana">Desde mi ubicación</button>
+            <button class="btn" data-origen="mapa" data-consulta="cercana">Desde un punto del mapa</button>
+          </div>
+          <div id="res-cercana" class="resultados"></div>
+          <details class="sql"><summary>Ver SQL</summary><pre>select nombre, round(st_distance(geom::geography,
+       st_makepoint(:lon, :lat)::geography)) metros
+from v_ambiente
+order by geom &lt;-&gt; st_setsrid(st_makepoint(:lon, :lat), 4326)
+limit 1;</pre></details>
+        </details>
+
+        <details class="consulta">
+          <summary>4 · ¿Cómo llego?</summary>
+          <p class="ayuda">Camino más corto por senderos y aceras (algoritmo de Dijkstra) hasta la entrada del edificio.</p>
+          <label class="rotulo" for="sel-origen">Desde</label>
+          <select id="sel-origen">
+            <option value="plaza">Centro de la Plaza 24 de Septiembre</option>
+            <option value="gps">Mi ubicación (GPS)</option>
+            <option value="mapa">Un punto que elijo en el mapa</option>
+          </select>
+          <label class="rotulo" for="sel-destino">Hasta</label>
+          <select id="sel-destino"></select>
+          <div class="botones"><button id="btn-ruta" class="btn primario">Calcular ruta</button></div>
+          <div id="res-ruta" class="resultados"></div>
+          <details class="sql"><summary>Ver SQL</summary><pre>-- función ruta() del modelo común (pgRouting, Dijkstra)
+select ruta(-63.1822133, -17.7831706,   -- origen
+            -63.1831698, -17.7828930);  -- entrada del Museo</pre></details>
+        </details>
+
+        <details class="consulta">
+          <summary>5 · Clasificación de ambientes</summary>
+          <p class="ayuda">Ambientes y puntos agrupados por categoría (los colores de la leyenda). Toque una categoría para verla sola en el mapa.</p>
+          <div id="res-clasif" class="resultados"></div>
+          <details class="sql"><summary>Ver SQL</summary><pre>select categoria, tipo_nombre, count(*)
+from v_ambiente where grupo_id = 3
+group by categoria, tipo_nombre order by categoria;</pre></details>
+        </details>
+
+        <details class="consulta">
+          <summary>6 · Superficies y longitudes</summary>
+          <p class="ayuda">Cálculo de superficies de los polígonos y longitud de las líneas, en metros reales (WGS84 → geography).</p>
+          <div id="res-sup" class="resultados"></div>
+          <details class="sql"><summary>Ver SQL</summary><pre>select codigo, nombre,
+       round(st_area(geom::geography)::numeric, 1) as area_m2
+from edificio where grupo_id = 3;
+-- area_m2 y longitud_m ya son columnas que se calculan solas</pre></details>
+        </details>
+      </section>
+
+      <!-- ===================== CAPAS ===================== -->
+      <section class="tab" id="tab-capas" hidden>
+        <h3 class="subtitulo">Capas</h3>
+        <div id="lista-capas" class="lista-capas"></div>
+        <label class="check"><input type="checkbox" id="chk-etiquetas"> Mostrar nombres en el mapa</label>
+        <h3 class="subtitulo">Mapa de fondo</h3>
+        <div id="lista-fondos" class="lista-capas"></div>
+        <h3 class="subtitulo">Leyenda</h3>
+        <div id="leyenda-panel" class="leyenda"></div>
+        <p class="ayuda">Sistema de referencia: <strong>WGS 84 (EPSG:4326)</strong>. Las coordenadas del cursor se muestran abajo a la izquierda del mapa.</p>
+        <details class="consulta metadatos">
+          <summary><strong>Metadatos y fuentes</strong></summary>
+          <dl>
+            <dt>Conjunto</dt><dd>Oficinas administrativas del Rectorado (grupo 3): Museo de Historia (Calle Junín 151, Santa Cruz de la Sierra) y Centro de Estudios Amazónicos (UNAMAZ, Montero)</dd>
+            <dt>Elaborado por</dt><dd>Grupo 3 · Sistemas de Información Geográfica (INF442-SA) · UAGRM · gestión 2-2026</dd>
+            <dt>Modelo de datos</dt><dd>Modelo común del curso (grupo 2): PostgreSQL + PostGIS + pgRouting, <code>grupo_id = 3</code></dd>
+            <dt>Referencia espacial</dt><dd>WGS 84, coordenadas geográficas (EPSG:4326)</dd>
+            <dt>Relevamiento de campo</dt><dd>4 de diciembre de 2026: croquis de la planta baja y hoja de relevamiento (pisos, responsables, baños, gradas, seguridad)</dd>
+            <dt>Fuentes</dt><dd>Contorno de la casona, calles, plaza y campus FINOR: OpenStreetMap, revisado con la imagen satelital de Esri · nombres, siglas y contactos: páginas oficiales de la UAGRM · fotos 360°: recorrido virtual del museo (UAGRM, producción visitasvirtualesbolivia.com)</dd>
+            <dt>Exactitud</dt><dd>Planta baja: ubicada con el croquis de campo, georreferenciado sobre el contorno de la casona. Planta alta y UNAMAZ: puntos aproximados (lo indica la nota de cada elemento).</dd>
+            <dt>Calidad</dt><dd id="meta-calidad">—</dd>
+            <dt>Mapas de fondo</dt><dd>© colaboradores de OpenStreetMap (ODbL) · Esri · CARTO</dd>
+            <dt>Descargas</dt><dd>GeoJSON y CSV en la pestaña <em>Tabla</em>; SQL en <code>db/</code> y shapefiles en <code>datos/shp/</code> del proyecto</dd>
+          </dl>
+        </details>
+      </section>
+
+      <!-- ===================== TABLA ===================== -->
+      <section class="tab" id="tab-tabla" hidden>
+        <h3 class="subtitulo">Tabla de infraestructura</h3>
+        <div class="botones">
+          <button id="btn-csv" class="btn">Descargar CSV</button>
+          <button id="btn-geojson" class="btn">Descargar GeoJSON</button>
+        </div>
+        <div class="tabla-envoltura"><table id="tabla" class="tabla"></table></div>
+        <h3 class="subtitulo">Unidades (organigrama)</h3>
+        <div class="tabla-envoltura"><table id="tabla-unidades" class="tabla"></table></div>
+      </section>
+
+      <!-- ===================== EDITAR ===================== -->
+      <section class="tab" id="tab-editar" hidden>
+        <p class="ayuda">Digitalización y edición de atributos. Mientras esta pestaña está abierta, <strong>tocar un elemento del mapa abre sus atributos</strong>. Los cambios quedan como borrador en este navegador.</p>
+        <div class="botones">
+          <button class="btn" data-nuevo="ambiente">+ Ambiente (punto)</button>
+          <button class="btn" data-nuevo="punto_interes">+ Entrada, extintor… (punto)</button>
+          <button class="btn" data-nuevo="via">+ Sendero (línea)</button>
+          <button class="btn" data-nuevo="area">+ Jardín, cancha… (polígono)</button>
+        </div>
+        <div id="dibujo" class="dibujo" hidden></div>
+        <form id="form-edicion" class="formulario" hidden></form>
+        <h3 class="subtitulo">Borradores</h3>
+        <div id="lista-borradores" class="resultados"></div>
+        <div class="botones">
+          <button id="btn-exp-sql" class="btn primario">Exportar SQL (base de datos)</button>
+          <button id="btn-exp-geojson" class="btn">Exportar GeoJSON (ArcMap / generador)</button>
+          <button id="btn-descartar" class="btn peligro">Descartar borradores</button>
+        </div>
+        <p class="ayuda">Para guardar en la base: Exportar SQL y ejecutarlo (Supabase: SQL Editor → pegar → Run; AWS: <code>bash infra/aws/ejecutar_sql.sh archivo.sql</code>) → recargar la app. Para actualizar los archivos del proyecto: <code>python scripts/generar.py --importar rect3_capas.json</code>.</p>
+      </section>
+
+      <!-- ===================== FICHA DEL ELEMENTO SELECCIONADO ===================== -->
+      <section id="ficha-panel" class="ficha-panel" hidden tabindex="-1" aria-label="Elemento seleccionado">
+        <header class="ficha-panel-cab">
+          <strong>Elemento seleccionado</strong>
+          <button id="btn-acercar" class="btn-texto" title="Acercar el mapa a este elemento">Acercar</button>
+          <button id="btn-cerrar-ficha" class="btn-icono" aria-label="Cerrar la ficha" title="Cerrar (Esc)">×</button>
+        </header>
+        <div id="ficha-panel-cuerpo"></div>
+      </section>
+    </aside>
+
+    <div id="mapa" class="mapa" aria-label="Mapa"></div>
+  </main>
+
+  <!-- ===================== PLANO (vista de impresión) ===================== -->
+  <div id="plano" class="plano" hidden>
+    <div class="plano-botones">
+      <button id="btn-imprimir" class="btn primario">Imprimir / Guardar PDF</button>
+      <button id="btn-cerrar-plano" class="btn">Cerrar</button>
+    </div>
+    <article class="plano-hoja">
+      <header class="plano-cabecera">
+        <div>
+          <h1>Plano digital — Oficinas administrativas del Rectorado (3)</h1>
+          <p>Museo de Historia de la UAGRM y sus unidades · Calle Junín #151, Santa Cruz de la Sierra</p>
+        </div>
+        <div class="plano-sello">UAGRM · Sistemas de Información Geográfica (INF442-SA) · 2026-2</div>
+      </header>
+      <div class="plano-cuerpo">
+        <div id="plano-mapa" class="plano-mapa"></div>
+        <aside class="plano-lateral">
+          <h2>Leyenda</h2>
+          <div id="plano-leyenda" class="leyenda"></div>
+          <h2>Datos del plano</h2>
+          <dl class="plano-datos">
+            <dt>Sistema de referencia</dt><dd>WGS 84 — EPSG:4326 (coordenadas geográficas)</dd>
+            <dt>Fuente</dt><dd>Digitalización del grupo Rectorado (3) sobre OpenStreetMap e imagen satelital Esri; datos de la web oficial de la UAGRM</dd>
+            <dt>Fecha</dt><dd id="plano-fecha"></dd>
+            <dt>Integrantes</dt><dd id="plano-integrantes" contenteditable="true" spellcheck="false"></dd>
+          </dl>
+        </aside>
+      </div>
+      <h2>Tabla de infraestructura</h2>
+      <table id="plano-tabla" class="tabla plano-tabla"></table>
+      <p class="plano-nota" id="plano-nota"></p>
+    </article>
+  </div>
+
+  <!-- ===================== RECORRIDO VIRTUAL 360° ===================== -->
+  <div id="recorrido" class="recorrido" hidden>
+    <div class="recorrido-barra">
+      <strong>Recorrido virtual 360°</strong>
+      <span class="recorrido-nav">
+        <button id="btn-ant-360" class="btn" title="Sala anterior (RePág)" aria-label="Sala anterior">‹</button>
+        <select id="sel-360" aria-label="Sala del recorrido"></select>
+        <button id="btn-sig-360" class="btn" title="Sala siguiente (AvPág)" aria-label="Sala siguiente">›</button>
+      </span>
+      <button id="btn-salas-360" class="btn" aria-pressed="true" aria-controls="salas-360" title="Mostrar u ocultar la tira de salas">Salas</button>
+      <button id="btn-ficha-360" class="btn" aria-pressed="false" aria-controls="ficha-360" title="Datos de la sala en el SIG">Ficha</button>
+      <button id="btn-compartir-360" class="btn" title="Copiar el enlace directo a esta escena y vista">Compartir</button>
+      <a id="lnk-360" class="btn" target="_blank" rel="noopener noreferrer" title="Abrir esta escena en el recorrido original">Recorrido original</a>
+      <button id="btn-cerrar-360" class="btn">Cerrar</button>
+    </div>
+    <div class="recorrido-centro">
+      <div id="visor-360" role="application" aria-label="Vista 360° del Museo de Historia. Flechas del teclado para mirar alrededor; RePág y AvPág para cambiar de sala."></div>
+      <div id="info-360" class="recorrido-info" aria-live="polite"></div>
+      <aside id="ficha-360" class="recorrido-ficha" hidden aria-label="Ficha de la sala">
+        <div class="recorrido-ficha-cab"><strong>Ficha de la sala</strong><button id="btn-cerrar-ficha-360" type="button" aria-label="Cerrar la ficha">×</button></div>
+        <div id="ficha-360-cuerpo"></div>
+        <button id="btn-mapa-360" class="btn primario" type="button">Ver en el mapa</button>
+      </aside>
+    </div>
+    <nav id="salas-360" class="recorrido-salas" aria-label="Salas del recorrido"></nav>
+    <p class="recorrido-credito">Fotos 360°: recorrido virtual del Museo de Historia publicado por la UAGRM en
+      <a href="https://www.uagrm.edu.bo/unidades-administrativas/museo-de-historia" target="_blank" rel="noopener noreferrer">la página del museo</a>
+      (producción: visitasvirtualesbolivia.com). Visor propio del proyecto.</p>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="r360/escenas.js?v=20261205m"></script>
+  <script src="js/visor360.js?v=20261205m"></script>
+  <script src="js/config.js?v=20261205m"></script>
+  <script src="data/rect3.js?v=20261205m"></script>
+  <script src="js/geo.js?v=20261205m"></script>
+  <script src="js/datos.js?v=20261205m"></script>
+  <script src="js/app.js?v=20261205m"></script>
+  <script src="js/recorrido.js?v=20261205m"></script>
+  <script src="js/edicion.js?v=20261205m"></script>
+</body>
+</html>

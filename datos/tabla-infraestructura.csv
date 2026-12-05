@@ -1,0 +1,31 @@
+﻿CAPA,GEOMETRIA,CODIGO,NOMBRE,TIPO,CATEGORIA,UNIDAD,EDIFICIO,PISO,AREA_M2,LONGITUD_M,LON,LAT,VERIFICADO,GRUPO
+Sede,Polígono,MUSEO,Museo de Historia,instalacion_externa,,,,,1084.5,,,,no,3
+Sede,Polígono,FINOR,UAGRM Montero - Facultad Integral del Norte (FINOR),sede_provincial,,,,,32053.8,,,,no,3
+Edificio,Polígono,MUSEO-MH,Casona del Museo de Historia,mixto,,,,,1084.5,,,,no,3
+Ambiente,Punto,MUSEO-MH-DIR,Dirección del Museo de Historia,Oficina administrativa,administrativo,MUSEO,MUSEO-MH,1,,,-63.1832396,-17.7829587,no,3
+Ambiente,Punto,MUSEO-MH-AH,Archivo Histórico,Oficina administrativa,administrativo,MUSEO-AH,MUSEO-MH,0,,,-63.1831601,-17.7830848,2026-12-04,3
+Ambiente,Punto,MUSEO-MH-BH,Biblioteca Histórica,Biblioteca,academico,MUSEO-BH,MUSEO-MH,0,,,-63.1832644,-17.783101,2026-12-04,3
+Ambiente,Punto,MUSEO-MH-HEM,Hemeroteca,Biblioteca,academico,MUSEO-HEM,MUSEO-MH,0,,,-63.1830583,-17.7830946,2026-12-04,3
+Ambiente,Punto,MUSEO-MH-CEC,Centro de Estudios Cruceños,Investigación,investigacion_extension,MUSEO-CEC,MUSEO-MH,1,,,-63.183216,-17.7829587,no,3
+Ambiente,Punto,MUSEO-MH-CIHP,Cátedra Iberoamericana de Historia y Política,Investigación,investigacion_extension,MUSEO-CIHP,MUSEO-MH,1,,,-63.1832632,-17.7829587,no,3
+Ambiente,Punto,MUSEO-MH-SGRM,Sala Gabriel René Moreno,Extensión,investigacion_extension,MUSEO,MUSEO-MH,0,,,-63.1831727,-17.7829251,2026-12-04,3
+Ambiente,Punto,MUSEO-MH-SCHI,Sala de Cultura Chiquitana,Extensión,investigacion_extension,MUSEO,MUSEO-MH,0,,,-63.1832769,-17.7829266,2026-12-04,3
+Ambiente,Punto,MUSEO-MH-SEXP1,Sala de exposiciones 1 (ala oeste),Extensión,investigacion_extension,MUSEO,MUSEO-MH,0,,,-63.1832793,-17.7830347,2026-12-04,3
+Ambiente,Punto,MUSEO-MH-SEXP2,Sala de exposiciones 2 (ala oeste),Extensión,investigacion_extension,MUSEO,MUSEO-MH,0,,,-63.1832826,-17.7829876,2026-12-04,3
+Ambiente,Punto,MUSEO-MH-TEATRO,Teatro,Auditorio,academico,MUSEO,MUSEO-MH,0,,,-63.1830655,-17.782948,2026-12-04,3
+Ambiente,Punto,FINOR-UNAMAZ,Centro de Estudios Amazónicos (UNAMAZ),Investigación,investigacion_extension,UNAMAZ,,,,,-63.2687896,-17.338476,no,3
+Punto de interés,Punto,MUSEO-MH-ENT01,Ingreso principal (Calle Junín),Entrada,acceso,,MUSEO-MH,0,,,-63.1832269,-17.782897,2026-12-04,3
+Punto de interés,Punto,MUSEO-MH-WC01,Baño,Sanitario,servicios_basicos,,MUSEO-MH,0,,,-63.1830483,-17.7831786,2026-12-04,3
+Punto de interés,Punto,MUSEO-MH-WC02,Baño,Sanitario,servicios_basicos,,MUSEO-MH,0,,,-63.1830499,-17.7831554,2026-12-04,3
+Punto de interés,Punto,MUSEO-MH-GRA01,Gradas a la planta alta,Gradas,acceso,,MUSEO-MH,0,,,-63.1830526,-17.7832075,2026-12-04,3
+Punto de interés,Punto,MUSEO-MH-PE01,Punto de encuentro,Punto de encuentro,seguridad,,MUSEO-MH,0,,,-63.1831649,-17.783016,no,3
+Área,Polígono,CENTRO-PLAZA01,Plaza 24 de Septiembre,Plaza,area_verde,,,,12400.7,,,,no,3
+Área,Polígono,MUSEO-MH-PATIO01,Patio principal,Plaza,area_verde,MUSEO,,,108.0,,,,2026-12-04,3
+Área,Polígono,MUSEO-MH-PATIO02,Patio trasero,Plaza,area_verde,MUSEO,,,77.0,,,,2026-12-04,3
+Vía,Línea,CENTRO-V001,Calle Junín (Libertad - 21 de Mayo),Calle / avenida,vehicular,,,,,114.0,,,no,3
+Vía,Línea,CENTRO-V002,Calle Libertad (Junín - Ayacucho),Calle / avenida,vehicular,,,,,113.9,,,no,3
+Vía,Línea,CENTRO-V003,Acera de la Calle Junín (esquina Libertad - puerta del Museo),Acera,peatonal,,,,,53.2,,,no,3
+Vía,Línea,CENTRO-V004,Acera de la Calle Junín (puerta del Museo - esquina oeste),Acera,peatonal,,,,,9.9,,,no,3
+Vía,Línea,CENTRO-V005,Cruce peatonal de la Calle Libertad,Acera,peatonal,,,,,9.2,,,no,3
+Vía,Línea,CENTRO-V006,Ingreso a la plaza por la esquina Junín / Libertad,Sendero,peatonal,,,,,6.0,,,no,3
+Vía,Línea,CENTRO-V007,Sendero diagonal de la Plaza 24 de Septiembre,Sendero,peatonal,,,,,50.9,,,no,3

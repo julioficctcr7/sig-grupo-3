@@ -1,0 +1,398 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-DIR",
+    "nombre": "Dirección del Museo de Historia",
+    "alias": [
+     "Museo de Historia",
+     "Dirección del Museo"
+    ],
+    "tipo": "OFICINA",
+    "unidad": "MUSEO",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 1,
+    "referencia": "Primer piso (planta alta), confirmado en campo el 4-dic-2026. Punto aproximado: no se dibujó el croquis de la planta alta. Se sube por las gradas del fondo, a la izquierda.",
+    "encargado": "Lic. Paula Peña Hasbún",
+    "telefono": "3346220",
+    "horario": null,
+    "servicios": [
+     "Información al visitante",
+     "Atención de solicitudes"
+    ],
+    "descripcion": "Oficina de la dirección del Museo de Historia (dependiente del Rectorado).",
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832396,
+     -17.7829587
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-AH",
+    "nombre": "Archivo Histórico",
+    "alias": [
+     "Archivo Histórico Regional"
+    ],
+    "tipo": "OFICINA",
+    "unidad": "MUSEO-AH",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "referencia": "Planta baja, en el bloque entre el patio principal y el patio trasero (croquis de campo). La hoja de campo anota «los 2 pisos divididos».",
+    "encargado": "Lic. Paula Peña Hasbún (interina)",
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Consulta de documentos históricos"
+    ],
+    "descripcion": null,
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1831601,
+     -17.7830848
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-BH",
+    "nombre": "Biblioteca Histórica",
+    "alias": [],
+    "tipo": "BIBLIOTECA",
+    "unidad": "MUSEO-BH",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "referencia": "Planta baja, ala oeste (a la derecha al entrar), frente al Archivo (croquis de campo).",
+    "encargado": "Lic. Santos Cabrera",
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Consulta en sala"
+    ],
+    "descripcion": null,
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832644,
+     -17.783101
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-HEM",
+    "nombre": "Hemeroteca",
+    "alias": [
+     "Hemeroteca histórica"
+    ],
+    "tipo": "BIBLIOTECA",
+    "unidad": "MUSEO-HEM",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "referencia": "Planta baja, ala este (a la izquierda al entrar): ocupa dos ambientes, el que está frente al Archivo y el contiguo hacia el fondo (croquis de campo). La hoja de campo anota «los 2 pisos divididos».",
+    "encargado": "Lic. Santos Cabrera",
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Consulta de periódicos históricos"
+    ],
+    "descripcion": null,
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1830583,
+     -17.7830946
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-CEC",
+    "nombre": "Centro de Estudios Cruceños",
+    "alias": [
+     "CEC"
+    ],
+    "tipo": "INVESTIGACION",
+    "unidad": "MUSEO-CEC",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 1,
+    "referencia": "Funciona en la Dirección del Museo, primer piso (hoja de campo del 4-dic-2026). Punto aproximado.",
+    "encargado": "Lic. Paula Peña Hasbún",
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Investigación",
+     "Máster en Estudios Cruceños"
+    ],
+    "descripcion": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.183216,
+     -17.7829587
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-CIHP",
+    "nombre": "Cátedra Iberoamericana de Historia y Política",
+    "alias": [
+     "Cátedra Iberoamericana",
+     "UAGRM - Universidad Complutense"
+    ],
+    "tipo": "INVESTIGACION",
+    "unidad": "MUSEO-CIHP",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 1,
+    "referencia": "Funciona en la Dirección del Museo, primer piso (hoja de campo del 4-dic-2026). Punto aproximado.",
+    "encargado": "Lic. Paula Peña Hasbún",
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Investigación"
+    ],
+    "descripcion": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832632,
+     -17.7829587
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-SGRM",
+    "nombre": "Sala Gabriel René Moreno",
+    "alias": [
+     "Vida y obra de Gabriel René Moreno"
+    ],
+    "tipo": "EXTENSION",
+    "unidad": "MUSEO",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "referencia": "Planta baja, sobre la Calle Junín, a la izquierda del ingreso (croquis de campo: «GRM Exp»).",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Exposición permanente"
+    ],
+    "descripcion": "Sala de exposición «Vida y obra de Gabriel René Moreno». Nombre confirmado con el recorrido virtual 360° de la web del museo.",
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1831727,
+     -17.7829251
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-SCHI",
+    "nombre": "Sala de Cultura Chiquitana",
+    "alias": [
+     "Cultura Chiquitana",
+     "Vivienda chiquitana"
+    ],
+    "tipo": "EXTENSION",
+    "unidad": "MUSEO",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "referencia": "Planta baja, sobre la Calle Junín, a la derecha del ingreso (croquis de campo: «Exp Chi»).",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Exposición permanente"
+    ],
+    "descripcion": "Sala de exposición sobre la cultura chiquitana. Nombre confirmado con el recorrido virtual 360° de la web del museo.",
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832769,
+     -17.7829266
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-SEXP1",
+    "nombre": "Sala de exposiciones 1 (ala oeste)",
+    "alias": [],
+    "tipo": "EXTENSION",
+    "unidad": "MUSEO",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "referencia": "Planta baja, ala oeste, junto al patio principal (croquis de campo: «Exp»).",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Exposición"
+    ],
+    "descripcion": "En el recorrido virtual figuran también Pueblos indígenas de Santa Cruz, Historia de Santa Cruz, Santa Cruz de antaño (Armando Jordán) y Arqueología en Santa Cruz: falta confirmar si alguna está en esta sala o en la planta alta.",
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832793,
+     -17.7830347
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-SEXP2",
+    "nombre": "Sala de exposiciones 2 (ala oeste)",
+    "alias": [],
+    "tipo": "EXTENSION",
+    "unidad": "MUSEO",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "referencia": "Planta baja, ala oeste, junto al patio principal, hacia la calle (croquis de campo: «Exp»).",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Exposición"
+    ],
+    "descripcion": "En el recorrido virtual figuran también Pueblos indígenas de Santa Cruz, Historia de Santa Cruz, Santa Cruz de antaño (Armando Jordán) y Arqueología en Santa Cruz: falta confirmar si alguna está en esta sala o en la planta alta.",
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832826,
+     -17.7829876
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-TEATRO",
+    "nombre": "Teatro",
+    "alias": [
+     "Sala de reuniones",
+     "Sala de conferencias"
+    ],
+    "tipo": "AUDITORIO",
+    "unidad": "MUSEO",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "referencia": "Planta baja, esquina sobre la Calle Junín, a la izquierda al entrar (croquis de campo).",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Reuniones",
+     "Conferencias y actos"
+    ],
+    "descripcion": "Teatro con dos camarines contiguos. Como la casona funciona como museo, hoy se usa como sala de reuniones y conferencias.",
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1830655,
+     -17.782948
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "FINOR-UNAMAZ",
+    "nombre": "Centro de Estudios Amazónicos (UNAMAZ)",
+    "alias": [
+     "UNAMAZ",
+     "Centros de Estudios Amazónicos"
+    ],
+    "tipo": "INVESTIGACION",
+    "unidad": "UNAMAZ",
+    "edificio": null,
+    "sede": "FINOR",
+    "piso": null,
+    "referencia": "Campus de la UAGRM en Montero (FINOR), según lo informado en el Museo de Historia el 4-dic-2026. Punto aproximado en el edificio principal de la FINOR (OpenStreetMap): falta confirmar el edificio y la oficina.",
+    "encargado": null,
+    "telefono": null,
+    "horario": null,
+    "servicios": [
+     "Programas y proyectos de investigación amazónica",
+     "Eventos científicos y educativos"
+    ],
+    "descripcion": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.2687896,
+     -17.338476
+    ]
+   }
+  }
+ ]
+}

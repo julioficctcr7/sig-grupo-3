@@ -1,0 +1,95 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO",
+    "nombre": "Museo de Historia",
+    "tipo": "instalacion_externa",
+    "municipio": "Santa Cruz de la Sierra",
+    "direccion": "Calle Junín #151, a media cuadra de la Plaza 24 de Septiembre",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -63.1830377,
+        -17.7828883
+       ],
+       [
+        -63.1830153,
+        -17.7832183
+       ],
+       [
+        -63.1832894,
+        -17.7832342
+       ],
+       [
+        -63.1833137,
+        -17.7828981
+       ],
+       [
+        -63.1830377,
+        -17.7828883
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "FINOR",
+    "nombre": "UAGRM Montero - Facultad Integral del Norte (FINOR)",
+    "tipo": "sede_provincial",
+    "municipio": "Montero",
+    "direccion": "Avenida Circunvalación, Montero (provincia Obispo Santistevan)",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -63.2669818,
+        -17.3384626
+       ],
+       [
+        -63.2673227,
+        -17.337655
+       ],
+       [
+        -63.2688779,
+        -17.337978
+       ],
+       [
+        -63.2697491,
+        -17.3382825
+       ],
+       [
+        -63.2690711,
+        -17.3394302
+       ],
+       [
+        -63.2669818,
+        -17.3384626
+       ]
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

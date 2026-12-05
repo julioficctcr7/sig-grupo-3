@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Relevamiento de información — Centro de Estudios Amazónicos (UNAMAZ)</title>
+<style>
+  @page {
+    size: letter;
+    margin: 16mm 17mm 16mm 17mm;
+    @bottom-left { content: "Relevamiento — Centro de Estudios Amazónicos (UNAMAZ) · Grupo Rectorado (3) · SIG INF442-SA"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #666; }
+    @bottom-right { content: "Hoja " counter(page) " de " counter(pages); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #666; }
+  }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.4 "Segoe UI", Arial, sans-serif; color: #111; margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 2mm; }
+  h2 { font-size: 12.5pt; margin: 0 0 2mm; padding-bottom: 1mm; border-bottom: 1.2pt solid #111; }
+  h3 { font-size: 11pt; margin: 4mm 0 1.5mm; }
+  p { margin: 0 0 2.5mm; }
+  .hoja { break-before: page; }
+  .nota { font-size: 9pt; color: #444; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 2mm; }
+  th, td { border: 0.8pt solid #444; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eee; font-size: 9pt; }
+  td.et { width: 36%; font-size: 9.5pt; background: #fafafa; }
+  tr.r td { height: 9mm; }
+  tr.r2 td { height: 15mm; }
+  tr.r3 td { height: 22mm; }
+  .cajas { white-space: nowrap; }
+  .bloque { break-inside: avoid; }
+
+  /* carta */
+  .membrete { text-align: center; border-bottom: 1.5pt solid #111; padding-bottom: 2mm; margin-bottom: 6mm; }
+  .membrete .u { font-weight: 700; font-size: 12pt; letter-spacing: .3pt; }
+  .membrete .f { font-size: 9.5pt; }
+  .fecha { text-align: right; margin-bottom: 6mm; }
+  .dest p { margin: 0; }
+  .ref { margin: 5mm 0 4mm 30mm; font-weight: 700; }
+  .carta p { text-align: justify; }
+  .firmas { display: flex; gap: 8mm; margin-top: 18mm; }
+  .firmas div { flex: 1; border-top: 0.8pt solid #111; padding-top: 1mm; font-size: 9pt; }
+  .firmas span { display: block; color: #555; }
+  .pie-carta { display: flex; gap: 8mm; margin-top: 10mm; align-items: flex-end; }
+  .pie-carta .docente { flex: 1; font-size: 9.5pt; }
+  .recepcion { width: 62mm; height: 30mm; border: 0.8pt dashed #444; font-size: 8.5pt; color: #555; padding: 1.5mm; }
+
+  /* croquis */
+  .simbolos { font-size: 9.5pt; margin-bottom: 2mm; }
+  .simbolos b { display: inline-block; min-width: 6mm; text-align: center; border: 0.8pt solid #444; border-radius: 1mm; margin-right: 1mm; }
+  .croquis { position: relative; border: 1pt solid #111; }
+  .croquis svg { display: block; width: 100%; }
+  .croquis .n { position: absolute; top: 2mm; right: 2mm; font: 700 10pt "Segoe UI", Arial; background: #fff; padding: 0 1mm; border: 0.8pt solid #444; }
+</style>
+</head>
+<body>
+
+<!-- ============================== HOJA 1: CARTA ============================== -->
+<div class="carta">
+  <div class="membrete">
+    <div class="u">UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO</div>
+    <div class="f">Facultad de Ingeniería en Ciencias de la Computación y Telecomunicaciones</div>
+    <div class="f">Sistemas de Información Geográfica (INF442-SA) · Gestión 2-2026</div>
+  </div>
+
+  <p class="fecha">Santa Cruz de la Sierra, ____ de diciembre de 2026</p>
+
+  <div class="dest">
+    <p>Señor(a)</p>
+    <p><b>Director(a) del Centro de Estudios Amazónicos (UNAMAZ)</b></p>
+    <p>Universidad Autónoma Gabriel René Moreno</p>
+    <p><u>Presente.</u></p>
+  </div>
+
+  <p class="ref">Ref.: Solicitud de información para un proyecto académico de la materia Sistemas de Información Geográfica</p>
+
+  <p>De nuestra mayor consideración:</p>
+  <p>Somos estudiantes de Ingeniería Informática de la UAGRM. En la materia Sistemas de Información Geográfica estamos elaborando el mapa digital de las oficinas administrativas del Rectorado. A nuestro grupo le corresponden el Museo de Historia y el Centro de Estudios Amazónicos (UNAMAZ).</p>
+  <p>La página de la universidad describe las funciones del Centro, pero no indica dónde funciona ni sus datos de contacto. Por ello, le solicitamos de la manera más atenta nos brinde la información de las hojas adjuntas: la ubicación de sus oficinas, su responsable, horarios y contactos institucionales, y la ubicación de extintores, salidas y servicios. Si nos lo permite, también tomaríamos una fotografía de la entrada.</p>
+  <p>La información se usará solo con fines académicos. Con ella los estudiantes y el público podrán encontrar el Centro en un mapa web de la universidad.</p>
+  <p>Agradeciendo de antemano su atención, nos despedimos con las consideraciones más distinguidas.</p>
+
+  <div class="firmas">
+    <div>Nombre:<span>Registro:</span></div>
+    <div>Nombre:<span>Registro:</span></div>
+    <div>Nombre:<span>Registro:</span></div>
+  </div>
+
+  <div class="pie-carta">
+    <div class="docente">Docente de la materia: ______________________________<br>Grupo: Rectorado (3)</div>
+    <div class="recepcion">Recibido (sello, firma y fecha)</div>
+  </div>
+</div>
+
+<!-- ============================== HOJA 2: UBICACIÓN Y UNIDAD ============================== -->
+<div class="hoja">
+  <h1>Hoja de relevamiento — Centro de Estudios Amazónicos (UNAMAZ)</h1>
+  <p class="nota">Marque con una X o escriba en la columna de la derecha. Piso: PB = planta baja, 1 = primer piso.</p>
+
+  <h2>1. ¿Dónde funciona?</h2>
+  <table>
+    <tr class="r"><td class="et">Campus o zona</td><td class="cajas">☐ Ciudad Universitaria (Módulos) &nbsp; ☐ Centro (casco viejo) &nbsp; ☐ Otro</td></tr>
+    <tr class="r2"><td class="et">Dirección (calle y número)</td><td></td></tr>
+    <tr class="r"><td class="et">Edificio o módulo</td><td></td></tr>
+    <tr class="r"><td class="et">Piso y oficina (número o nombre)</td><td></td></tr>
+    <tr class="r2"><td class="et">Cómo llegar (referencia)<br><span class="nota">ej.: "segundo piso, al fondo del pasillo, a la derecha"</span></td><td></td></tr>
+    <tr class="r"><td class="et">¿Comparte el edificio con otra unidad? ¿Cuál?</td><td></td></tr>
+    <tr class="r"><td class="et">Cantidad de pisos del edificio, contando la planta baja</td><td></td></tr>
+    <tr class="r"><td class="et">¿El edificio tiene ascensor?</td><td class="cajas">☐ Sí &nbsp;&nbsp; ☐ No</td></tr>
+    <tr class="r"><td class="et">Entrada al edificio</td><td class="cajas">☐ A nivel &nbsp;&nbsp; ☐ Con gradas &nbsp;&nbsp; ☐ Con rampa</td></tr>
+    <tr class="r"><td class="et">Coordenada GPS en la puerta del edificio<br><span class="nota">(la anota el grupo)</span></td><td>Lat: ____________________ &nbsp; Lon: ____________________</td></tr>
+    <tr class="r"><td class="et">Coordenada GPS en la puerta de la oficina<br><span class="nota">(la anota el grupo, si se puede)</span></td><td>Lat: ____________________ &nbsp; Lon: ____________________</td></tr>
+  </table>
+
+  <h2 style="margin-top:5mm">2. Datos de la unidad</h2>
+  <p class="nota">La web indica: Centro de Estudios Amazónicos (UNAMAZ), dependiente del Rectorado. Corrija si no es así.</p>
+  <table>
+    <tr class="r"><td class="et">Nombre oficial y sigla</td><td></td></tr>
+    <tr class="r"><td class="et">¿De quién depende?</td><td class="cajas">☐ Rectorado &nbsp;&nbsp; ☐ Otra: ______________________</td></tr>
+    <tr class="r"><td class="et">Responsable y cargo</td><td></td></tr>
+    <tr class="r"><td class="et">Horario de atención</td><td></td></tr>
+    <tr class="r"><td class="et">Teléfono o interno</td><td></td></tr>
+    <tr class="r"><td class="et">Correo institucional</td><td></td></tr>
+    <tr class="r"><td class="et">Página web o redes sociales</td><td></td></tr>
+  </table>
+</div>
+
+<!-- ============================== HOJA 3: SERVICIOS, AMBIENTES Y SEGURIDAD ============================== -->
+<div class="hoja">
+  <div class="bloque">
+    <h2>3. Qué hace y qué ofrece</h2>
+    <table>
+      <tr class="r3"><td class="et">Servicios al público<br><span class="nota">(consultas, biblioteca, cursos, eventos…)</span></td><td></td></tr>
+      <tr class="r3"><td class="et">Programas o proyectos vigentes</td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="bloque">
+    <h3>Ambientes del Centro</h3>
+    <p class="nota">Dirección, secretaría, sala de reuniones, biblioteca, laboratorio u otros.</p>
+    <table>
+      <tr><th style="width:40%">Nombre del ambiente</th><th style="width:12%">Piso</th><th>Dónde está</th></tr>
+      <tr class="r"><td></td><td></td><td></td></tr>
+      <tr class="r"><td></td><td></td><td></td></tr>
+      <tr class="r"><td></td><td></td><td></td></tr>
+      <tr class="r"><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <h2 style="margin-top:5mm">4. Seguridad y servicios cercanos a la oficina</h2>
+  <p class="nota">Los datos del extintor están en su etiqueta. Marque cada elemento también en el croquis.</p>
+  <table>
+    <tr><th style="width:7%">N.°</th><th style="width:9%">Piso</th><th>Dónde está</th><th style="width:17%">Agente<br>(PQS, CO2, agua)</th><th style="width:12%">Capacidad (kg)</th><th style="width:14%">Vence<br>(mes/año)</th></tr>
+    <tr class="r"><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr class="r"><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr class="r"><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <table>
+    <tr><th style="width:34%">Elemento</th><th style="width:18%">¿Hay?</th><th>Piso y dónde está</th></tr>
+    <tr class="r"><td>Botiquín</td><td class="cajas">☐ Sí &nbsp; ☐ No</td><td></td></tr>
+    <tr class="r"><td>Salida de emergencia</td><td class="cajas">☐ Sí &nbsp; ☐ No</td><td></td></tr>
+    <tr class="r"><td>Baños</td><td class="cajas">☐ Sí &nbsp; ☐ No</td><td></td></tr>
+    <tr class="r"><td>Baño adaptado (barras, puerta ancha)</td><td class="cajas">☐ Sí &nbsp; ☐ No</td><td></td></tr>
+    <tr class="r"><td>Bebedero</td><td class="cajas">☐ Sí &nbsp; ☐ No</td><td></td></tr>
+    <tr class="r"><td>Gradas o rampa para llegar a la oficina</td><td class="cajas">☐ Sí &nbsp; ☐ No</td><td></td></tr>
+  </table>
+</div>
+
+<!-- ============================== HOJA 4: CROQUIS Y CONFORMIDAD ============================== -->
+<div class="hoja">
+  <h2>5. Croquis</h2>
+  <p class="nota">Dibuje el edificio visto desde arriba: la calle o el pasillo de acceso, la puerta de entrada y dónde está la oficina. Escriba el nombre de la calle y marque el norte si lo sabe.</p>
+  <p class="simbolos"><b>E</b>entrada &nbsp; <b>O</b>oficina UNAMAZ &nbsp; <b>X</b>extintor &nbsp; <b>+</b>botiquín &nbsp; <b>S</b>salida de emergencia &nbsp; <b>WC</b>baño &nbsp; <b>G</b>gradas &nbsp; <b>R</b>rampa</p>
+  <div class="croquis">
+    <div class="n">N ↑ ?</div>
+    <svg viewBox="0 0 180 120" preserveAspectRatio="none" style="height:120mm">
+      <defs><pattern id="g1" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#bbb" stroke-width="0.25"/></pattern></defs>
+      <rect width="180" height="120" fill="url(#g1)"/>
+    </svg>
+  </div>
+
+  <h2 style="margin-top:6mm">6. Observaciones y conformidad</h2>
+  <table>
+    <tr class="r3"><td><span class="nota">Observaciones:</span></td></tr>
+  </table>
+  <table>
+    <tr class="r"><td class="et">Persona que brinda la información</td><td></td></tr>
+    <tr class="r"><td class="et">Cargo</td><td></td></tr>
+    <tr class="r"><td class="et">Fecha y hora</td><td></td></tr>
+    <tr class="r2"><td class="et">Firma y sello (opcional)</td><td></td></tr>
+  </table>
+  <p style="text-align:center;margin-top:3mm">Muchas gracias por su tiempo y colaboración.</p>
+</div>
+
+</body>
+</html>

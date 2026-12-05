@@ -1,0 +1,36 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-ENT01",
+    "tipo": "ENTRADA",
+    "nombre": "Entrada principal (Calle Junín)",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "accesible": null,
+    "nota": "Ubicada al centro de la fachada sobre la Calle Junín: confirmar en campo.",
+    "extintor_agente": null,
+    "extintor_kg": null,
+    "extintor_vence": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1831698,
+     -17.782893
+    ]
+   }
+  }
+ ]
+}

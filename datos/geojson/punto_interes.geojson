@@ -1,0 +1,136 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-ENT01",
+    "tipo": "ENTRADA",
+    "nombre": "Ingreso principal (Calle Junín)",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "accesible": null,
+    "nota": "Ingreso desde la Calle Junín, a la derecha del centro de la fachada mirando desde la calle (croquis de campo, 4-dic-2026).",
+    "extintor_agente": null,
+    "extintor_kg": null,
+    "extintor_vence": null,
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1832269,
+     -17.782897
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-WC01",
+    "tipo": "SANITARIO",
+    "nombre": "Baño",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "accesible": null,
+    "nota": "Ala este, al fondo, junto al patio trasero. La hoja de campo indica baño de varones y de mujeres; el croquis no dice cuál es cuál.",
+    "extintor_agente": null,
+    "extintor_kg": null,
+    "extintor_vence": null,
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1830483,
+     -17.7831786
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-WC02",
+    "tipo": "SANITARIO",
+    "nombre": "Baño",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "accesible": null,
+    "nota": "Ala este, al fondo, junto al patio trasero. La hoja de campo indica baño de varones y de mujeres; el croquis no dice cuál es cuál.",
+    "extintor_agente": null,
+    "extintor_kg": null,
+    "extintor_vence": null,
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1830499,
+     -17.7831554
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-GRA01",
+    "tipo": "GRADAS",
+    "nombre": "Gradas a la planta alta",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "accesible": null,
+    "nota": "Esquina sureste: al fondo, a la izquierda al entrar (croquis de campo).",
+    "extintor_agente": null,
+    "extintor_kg": null,
+    "extintor_vence": null,
+    "verificado_en": "2026-12-04",
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1830526,
+     -17.7832075
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "codigo": "MUSEO-MH-PE01",
+    "tipo": "PUNTO_ENCUENTRO",
+    "nombre": "Punto de encuentro",
+    "edificio": "MUSEO-MH",
+    "sede": null,
+    "piso": 0,
+    "accesible": null,
+    "nota": "En el centro del patio principal, según lo recordado en la visita (por confirmar).",
+    "extintor_agente": null,
+    "extintor_kg": null,
+    "extintor_vence": null,
+    "verificado_en": null,
+    "grupo_id": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1831649,
+     -17.783016
+    ]
+   }
+  }
+ ]
+}
