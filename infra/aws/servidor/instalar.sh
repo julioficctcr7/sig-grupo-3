@@ -4,9 +4,12 @@
 #   sig-db : PostgreSQL 17 + PostGIS 3.5 + pgRouting 3.7 (solo dentro de la red de Docker:
 #            no publica ningún puerto, ni siquiera en la propia máquina)
 #   sig-api: PostgREST (API REST de solo lectura, rol «anon») en el puerto 3000
+#   sig-web: solo con nombre propio (p. ej. DuckDNS): Caddy con https de Let's Encrypt en 80/443;
+#            /rest/* va a la API y el resto a CloudFront (la misma página)
 # Carga db/01 (solo la primera vez), 02, 03 y los permisos. Se puede ejecutar las veces que haga falta.
 #
-#   Uso (en el servidor, como root):  bash instalar.sh [bucket-para-respaldos] [región]
+#   Uso (en el servidor, como root):
+#     bash instalar.sh [bucket-para-respaldos] [región] [nombre-propio] [dominio-de-cloudfront]
 #   Lo ejecuta infra/aws/desplegar.sh a través de AWS Systems Manager.
 # =============================================================================
 set -euo pipefail
@@ -14,8 +17,11 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"            # carpeta con este script y los .sql
 BUCKET="${1:-}"
 REGION="${2:-${AWS_DEFAULT_REGION:-us-east-1}}"
+DOMINIO="${3:-}"
+CLOUDFRONT="${4:-}"
 IMG_DB="pgrouting/pgrouting:17-3.5-3.7.3"
 IMG_API="postgrest/postgrest:v16.6"
+IMG_WEB="caddy:2-alpine"
 BASE=sig
 RED=sig
 SECRETOS="${SIG_SECRETOS:-/etc/sig/secretos.env}"   # contraseñas generadas aquí; nunca salen del servidor
@@ -81,6 +87,43 @@ for _ in $(seq 1 30); do
   fi
   sleep 2
 done
+
+# ---- nombre propio con https (opcional)
+if [ -n "$DOMINIO" ] && [ -n "$CLOUDFRONT" ]; then
+  echo "== https en $DOMINIO ($IMG_WEB)"
+  cat > /opt/sig-Caddyfile <<EOF
+# Generado por instalar.sh. El certificado lo pide y renueva Caddy (Let's Encrypt).
+$DOMINIO {
+	encode zstd gzip
+	# La API, en el mismo servidor (sin pasar por CloudFront)
+	handle_path /rest/* {
+		reverse_proxy sig-api:3000
+	}
+	# La página: la misma que publica CloudFront
+	handle {
+		reverse_proxy https://$CLOUDFRONT {
+			header_up Host {upstream_hostport}
+		}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		-Via
+	}
+}
+EOF
+  docker rm -f sig-web >/dev/null 2>&1 || true
+  docker run -d --name sig-web --network "$RED" --restart unless-stopped --memory 128m \
+    -p 80:80 -p 443:443 -p 443:443/udp \
+    -v /opt/sig-Caddyfile:/etc/caddy/Caddyfile:ro -v sig-caddy-datos:/data -v sig-caddy-config:/config \
+    "$IMG_WEB" >/dev/null
+  echo "   Si el nombre ya apunta a esta IP, el certificado sale en menos de un minuto; si no, Caddy reintenta solo."
+else
+  docker rm -f sig-web >/dev/null 2>&1 || true
+fi
 
 # ---- respaldo diario de la base a S3 (systemd; solo en el servidor)
 if [ -n "$BUCKET" ] && command -v systemctl >/dev/null; then

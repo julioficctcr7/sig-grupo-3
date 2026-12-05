@@ -9,7 +9,9 @@
 #
 #   Requisitos: AWS CLI v2 con sesión iniciada (aws login), bash y curl (Git Bash en Windows).
 #   Uso:        bash infra/aws/desplegar.sh
-#   Variables:  PILA (sig-grupo-3), AWS_REGION (us-east-1), TIPO_INSTANCIA (t3.micro)
+#               DOMINIO=sigmuseo.duckdns.org bash infra/aws/desplegar.sh   (nombre propio con https)
+#   Variables:  PILA (sig-grupo-3), AWS_REGION (us-east-1), TIPO_INSTANCIA (t3.micro),
+#               DOMINIO (se recuerda en la pila; DOMINIO=quitar lo saca)
 # =============================================================================
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 AWS_PAGER=""          # Git Bash: no tocar rutas como /rest/* o /aws/...
@@ -32,6 +34,8 @@ command -v aws >/dev/null 2>&1 || { echo "Falta AWS CLI v2: https://aws.amazon.c
 q() { aws "$@" --output text | tr -d '\r'; }
 paso() { printf '\n== %s\n' "$*"; }
 salida() { q cloudformation describe-stacks --stack-name "$PILA" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue"; }
+# IP a la que apunta un nombre, preguntando a un DNS público (sin la caché de la propia máquina)
+ip_de() { nslookup "$1" 1.1.1.1 2>/dev/null | tr -d '\r' | awk '/^Name|^Nombre/{n=1} n && /Address/{print $NF}' | tail -1; }
 
 paso "Cuenta y región"
 CUENTA=$(q sts get-caller-identity --query Account) || { echo "Inicie sesión primero: aws login" >&2; exit 1; }
@@ -62,13 +66,22 @@ PL=$(q ec2 describe-managed-prefix-lists \
        --query 'PrefixLists[0].PrefixListId')
 echo "VPC $VPC, subred $SUBRED, prefijos de CloudFront $PL"
 
+PARAMS=("Vpc=$VPC" "Subred=$SUBRED" "PrefijoCloudFront=$PL" "TipoInstancia=$TIPO")
+# Nombre propio: si no se indica, la pila conserva el que ya tenía.
+case "${DOMINIO:-}" in
+  "")     ;;
+  quitar) PARAMS+=("Dominio=") ;;
+  *)      PARAMS+=("Dominio=$(echo "$DOMINIO" | tr 'A-Z' 'a-z')") ;;
+esac
+
 paso "Pila de CloudFormation (la primera vez tarda 5-15 minutos por CloudFront)"
 aws cloudformation deploy --stack-name "$PILA" --template-file infra/aws/plantilla.yaml \
   --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
-  --parameter-overrides "Vpc=$VPC" "Subred=$SUBRED" "PrefijoCloudFront=$PL" "TipoInstancia=$TIPO" \
+  --parameter-overrides "${PARAMS[@]}" \
   --tags Proyecto=sig-grupo-3 Materia=INF442-SA
 BUCKET=$(salida Bucket); SERVIDOR=$(salida ServidorId); DIST=$(salida DistribucionId); URL=$(salida Url)
-echo "Bucket $BUCKET, servidor $SERVIDOR, distribución $DIST"
+IP=$(salida IpServidor); DOM=$(salida Dominio); [ "$DOM" = "None" ] && DOM=""
+echo "Bucket $BUCKET, servidor $SERVIDOR ($IP), distribución $DIST${DOM:+, nombre propio $DOM}"
 
 paso "Archivos de instalación del servidor"
 rm -rf "$SALIDA"; mkdir -p "$SALIDA/servidor"
@@ -87,6 +100,18 @@ for i in $(seq 1 60); do
 done
 echo "Servidor en línea"
 
+if [ -n "$DOM" ]; then
+  # Let's Encrypt solo da el certificado si el nombre ya apunta aquí (y limita los intentos fallidos).
+  paso "Comprobando que $DOM apunte a $IP"
+  for i in $(seq 1 40); do
+    DNS_IP=$(ip_de "$DOM")
+    if [ "$DNS_IP" = "$IP" ]; then echo "OK"; break; fi
+    [ "$i" = 1 ] && echo "Ahora apunta a '${DNS_IP:-nada}'. Ponga $IP en duckdns.org (current ip → update ip); espero hasta 10 minutos..."
+    [ "$i" = 40 ] && echo "Sigue sin apuntar aquí: se instala igual y Caddy pedirá el certificado cuando el nombre apunte a $IP."
+    sleep 15
+  done
+fi
+
 paso "Instalando la base y la API en el servidor"
 cat > "$SALIDA/comando.json" <<EOF
 {
@@ -96,7 +121,7 @@ cat > "$SALIDA/comando.json" <<EOF
     "export AWS_DEFAULT_REGION=$REGION",
     "mkdir -p /opt/sig",
     "aws s3 sync s3://$BUCKET/servidor/ /opt/sig/ --delete --only-show-errors",
-    "bash /opt/sig/instalar.sh $BUCKET $REGION"
+    "bash /opt/sig/instalar.sh '$BUCKET' '$REGION' '$DOM' '${URL#https://}'"
   ],
   "executionTimeout": ["1800"]
 }
@@ -142,7 +167,14 @@ INV=$(q cloudfront create-invalidation --distribution-id "$DIST" --paths '/*' --
 aws cloudfront wait invalidation-completed --distribution-id "$DIST" --id "$INV"
 
 paso "Prueba"
-curl -sf -o /dev/null "$URL/" && echo "Página: OK"
-curl -sf -X POST "$URL/rest/rpc/rect3_capas" -H 'Content-Type: application/json' -d '{"p_grupo": 3}' \
-  | head -c 120; echo
-printf '\nListo: %s\n' "$URL"
+probar() {   # $1 = dirección base
+  curl -sf -o /dev/null "$1/" && echo "Página ($1): OK" || { echo "Página ($1): no responde"; return 1; }
+  RESP=$(curl -sf -X POST "$1/rest/rpc/rect3_capas" -H 'Content-Type: application/json' -d '{"p_grupo": 3}') \
+    && echo "API ($1): OK, ${#RESP} bytes" || { echo "API ($1): no responde"; return 1; }
+}
+probar "$URL"
+if [ -n "$DOM" ]; then
+  # El nombre propio depende de DuckDNS (u otro) y del certificado: si falla, no se corta el despliegue.
+  for _ in 1 2 3 4 5 6; do probar "https://$DOM" && break; sleep 10; done || true
+fi
+printf '\nListo: %s%s\n' "$URL" "${DOM:+  y  https://$DOM}"

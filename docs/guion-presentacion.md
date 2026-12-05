@@ -1,6 +1,6 @@
 # Guion de la presentación — grupo Rectorado (3)
 
-Unos 10 minutos en total. Antes de empezar: app abierta en el navegador desde la dirección de AWS (arriba debe decir *Base: PostgreSQL en AWS*), ArcMap con los shapefiles cargados y `db/03_consultas_rect3.sql` a mano. Si falla internet, la app local (`python -m http.server 8642 --directory web`) funciona igual con los datos locales.
+Unos 10 minutos en total. Antes de empezar: app abierta en el navegador en <https://sigmuseo.duckdns.org> (arriba debe decir *Base: PostgreSQL en AWS*; si el nombre fallara, la misma app está en <https://d7edzqbgiar0g.cloudfront.net>), ArcMap con los shapefiles cargados y `db/03_consultas_rect3.sql` a mano. Si falla internet, la app local (`python -m http.server 8642 --directory web`) funciona igual con los datos locales.
 
 ## Integrante 1 — Tema y datos (3 min)
 
@@ -44,7 +44,7 @@ Unos 10 minutos en total. Antes de empezar: app abierta en el navegador desde la
 
 ## Integrante 3 — Base de datos y ArcMap (2 min)
 
-1. **Base de datos en AWS.** PostgreSQL 17 + PostGIS + pgRouting en un servidor EC2 con Docker; la app la lee por una API REST (PostgREST, la misma que usa Supabase) y todo pasa por CloudFront con https. Mostrar el diagrama de `infra/aws/README.md` y, en la app, que el chip dice *Base: PostgreSQL en AWS* y que cada consulta dice *Calculado en PostGIS*. Las consultas de ejemplo están en `db/03_consultas_rect3.sql` (la 6 de superficies y la 10 de ruta).
+1. **Base de datos en AWS.** PostgreSQL 17 + PostGIS + pgRouting en un servidor EC2 con Docker; la app la lee por una API REST (PostgREST, la misma que usa Supabase) y todo va por https: en `sigmuseo.duckdns.org` con un certificado de Let's Encrypt que el servidor renueva solo (Caddy), y en la dirección de CloudFront. Mostrar el diagrama de `infra/aws/README.md` y, en la app, que el chip dice *Base: PostgreSQL en AWS* y que cada consulta dice *Calculado en PostGIS*. Las consultas de ejemplo están en `db/03_consultas_rect3.sql` (la 6 de superficies y la 10 de ruta).
 2. **Seguridad.** La API es de solo lectura (rol `anon`: escribir responde *permission denied*), la base no tiene puertos abiertos, al servidor solo entra CloudFront y no hay SSH. Todo el servidor se crea con un comando (CloudFormation) y se respalda solo cada día.
 3. **ArcMap.** Los mismos datos como shapefiles en GCS_WGS_1984, simbolizados por categoría, con el plano de la planta baja (`rect3_plano_pb`) debajo y el layout del plano.
 4. **Cierre.** Hallazgo del relevamiento: el museo **no tiene extintores**, botiquín ni salida de emergencia, aunque recibe público. Qué falta: croquis de la planta alta y la oficina exacta de UNAMAZ en Montero. Con la hoja de relevamiento se cargan desde la app en minutos.

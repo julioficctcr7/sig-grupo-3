@@ -31,6 +31,8 @@ Todo está en WGS84 (EPSG:4326) y sigue el modelo de datos común del grupo 2 (P
 
 ### En AWS (la publicada)
 
+**La app publicada: <https://sigmuseo.duckdns.org>** (o <https://d7edzqbgiar0g.cloudfront.net>).
+
 Un comando crea el servidor con PostgreSQL + PostGIS + pgRouting, la API y la página con https, y carga `db/01`, `02` y `03`:
 
 ```bash
@@ -64,7 +66,7 @@ python -m http.server 8642 --directory web
 
 y abrir <http://localhost:8642>. Sin Supabase configurado, la app usa los datos locales y las consultas se calculan en el navegador.
 
-Para usarla en el celular (GPS) tiene que estar publicada con **https**: la versión de AWS ya lo está (`bash infra/aws/desplegar.sh` muestra la dirección).
+Para usarla en el celular (GPS) tiene que estar publicada con **https**: la versión de AWS ya lo está, en <https://sigmuseo.duckdns.org>.
 
 ## 3. Qué pide el docente y dónde está
 
@@ -149,6 +151,6 @@ Los shapefiles necesitan la librería pyshp (`python -m pip install pyshp`). Cad
 - [ ] Lugar exacto del punto de encuentro y croquis de la planta alta (Dirección, Centro de Estudios Cruceños y Cátedra tienen punto aproximado).
 - [ ] Vista 360° de la Hemeroteca: no se encontró en el recorrido. Si está en alguna escena, agregar `MUSEO-MH-HEM` a esa zona en `scripts/r360_escenas.py` y volver a correrlo.
 - [ ] Al publicar cambios de la app, subir el número `?v=` de los archivos en `web/index.html` para que los navegadores no usen la versión vieja.
-- [ ] Publicar la app con base de datos en AWS: los scripts están listos (`infra/aws/`); falta iniciar sesión (`aws login`) y ejecutar `bash infra/aws/desplegar.sh`.
+- [x] Publicar la app con base de datos en AWS (4-dic-2026): <https://sigmuseo.duckdns.org> (también <https://d7edzqbgiar0g.cloudfront.net>).
 - [ ] Después de la evaluación, borrar lo de AWS para que no siga cobrando: `bash infra/aws/eliminar.sh`.
 - [ ] Escribir los nombres de los integrantes en el plano (se escriben directamente en la hoja del plano y quedan guardados en el navegador).

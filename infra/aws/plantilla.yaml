@@ -24,9 +24,17 @@ Parameters:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
     Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
     Description: Amazon Linux 2023 (la última, publicada por AWS).
+  Dominio:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^([a-z0-9-]+\.)+[a-z]{2,}$'
+    Description: >-
+      Opcional. Nombre propio que apunta a la IP del servidor (por ejemplo sig-museo.duckdns.org).
+      Abre los puertos 80 y 443 para que el servidor sirva la app con https (certificado de Let's Encrypt).
 
 Conditions:
   EsUsEast1: !Equals [!Ref 'AWS::Region', us-east-1]
+  ConDominio: !Not [!Equals [!Ref Dominio, '']]
 
 Resources:
   # ---------------------------------------------------------------- sitio web (privado; solo CloudFront lo lee)
@@ -165,6 +173,41 @@ Resources:
           ToPort: 3000
           SourcePrefixListId: !Ref PrefijoCloudFront
 
+  # Solo con nombre propio (DuckDNS u otro): el servidor atiende https en 443 con Caddy.
+  # El 80 sirve para que Let's Encrypt verifique el nombre y para pasar de http a https.
+  EntradaHttp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: ConDominio
+    Properties:
+      GroupId: !GetAtt GrupoSeguridad.GroupId
+      Description: Lets Encrypt y paso de http a https
+      IpProtocol: tcp
+      FromPort: 80
+      ToPort: 80
+      CidrIp: 0.0.0.0/0
+
+  EntradaHttps:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: ConDominio
+    Properties:
+      GroupId: !GetAtt GrupoSeguridad.GroupId
+      Description: App con https en el nombre propio
+      IpProtocol: tcp
+      FromPort: 443
+      ToPort: 443
+      CidrIp: 0.0.0.0/0
+
+  EntradaHttp3:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: ConDominio
+    Properties:
+      GroupId: !GetAtt GrupoSeguridad.GroupId
+      Description: HTTP/3 (QUIC) en el nombre propio
+      IpProtocol: udp
+      FromPort: 443
+      ToPort: 443
+      CidrIp: 0.0.0.0/0
+
   RolServidor:
     Type: AWS::IAM::Role
     Properties:
@@ -296,6 +339,10 @@ Outputs:
   ServidorId:
     Value: !Ref Servidor
   IpServidor:
+    Description: IP fija del servidor (la que se pone en DuckDNS)
     Value: !Ref IpServidor
+  Dominio:
+    Description: Nombre propio con https servido por el servidor (vacío si no hay)
+    Value: !Ref Dominio
   PoliticaCopias:
     Value: !Ref CopiasDiarias

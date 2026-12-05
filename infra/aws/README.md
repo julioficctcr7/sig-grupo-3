@@ -2,6 +2,8 @@
 
 La app y su base de datos publicadas en Amazon Web Services, con https, sin servidores que administrar a mano y con todo descrito como código (CloudFormation). Un solo comando crea todo, lo actualiza o lo borra.
 
+**Publicada en:** <https://sigmuseo.duckdns.org> y <https://d7edzqbgiar0g.cloudfront.net> (la misma app y la misma base). IP fija del servidor: `3.221.241.62`.
+
 ## Arquitectura
 
 ```text
@@ -29,6 +31,12 @@ La app y su base de datos publicadas en Amazon Web Services, con https, sin serv
 - **La API** es [PostgREST](https://postgrest.org): la misma que usa Supabase, así que la app funciona igual. Expone las funciones del modelo (`rect3_capas`, `buscar`, `rect3_cercanos`, `rect3_dentro_de`, `ruta`) y la lectura de tablas, con el rol `anon`.
 - **La base** es la misma imagen probada en local (`pgrouting/pgrouting:17-3.5-3.7.3`). Se carga con `db/01`, `02` y `03` sin cambios; `servidor/00_compat.sql` crea lo que Supabase trae hecho (esquema `extensions`, roles `anon`/`authenticated`, tablas mínimas de `storage`) y `servidor/04_permisos.sql` da permisos de solo lectura a `anon`.
 - La app usa la API en el mismo dominio (`/rest`), así que no hay problemas de CORS y todo va por https.
+- **Nombre propio (opcional, DuckDNS):** DuckDNS solo apunta a una IP, no a CloudFront. Por eso el nombre apunta a la IP fija del servidor, y ahí un tercer contenedor, `sig-web` ([Caddy](https://caddyserver.com)), atiende https en el 443 con un certificado de Let's Encrypt que pide y renueva solo. `/rest/*` va directo a PostgREST y el resto lo pide a CloudFront, así que la página es la misma.
+
+```text
+  https://sigmuseo.duckdns.org ──▶ EC2 :443  Caddy (sig-web) ─┬─ /rest/* ─▶ PostgREST ─▶ PostgreSQL
+                                                              └─ /*      ─▶ CloudFront ─▶ S3
+```
 
 ## Seguridad
 
@@ -36,9 +44,9 @@ La app y su base de datos publicadas en Amazon Web Services, con https, sin serv
 | --- | --- |
 | Nadie puede modificar los datos por internet | La API trabaja con el rol `anon`: solo `select` y `execute`; `insert`, `update` y `delete` están revocados. Encima siguen las políticas RLS del modelo común. Probado: un `POST` o `DELETE` responde *401 permission denied*. |
 | La base no está expuesta | El contenedor de PostgreSQL no publica ningún puerto; solo la API lo ve, por la red interna de Docker. |
-| Al servidor solo entra CloudFront | El grupo de seguridad abre el puerto 3000 únicamente a la lista de IPs de CloudFront (`com.amazonaws.global.cloudfront.origin-facing`). No hay SSH: el puerto 22 está cerrado y se administra con AWS Systems Manager. |
+| Puertos mínimos | El puerto 3000 (API) se abre únicamente a la lista de IPs de CloudFront (`com.amazonaws.global.cloudfront.origin-facing`). Con nombre propio se abren además el 80 (solo para Let's Encrypt y para pasar a https) y el 443 (Caddy). No hay SSH: el puerto 22 está cerrado y se administra con AWS Systems Manager. |
 | Contraseñas | Se generan en el servidor la primera vez (`/etc/sig/secretos.env`, solo root) y nunca salen de ahí ni se suben a git. |
-| https y cabeceras | CloudFront redirige a https y agrega HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy`. |
+| https y cabeceras | CloudFront y Caddy redirigen a https y agregan HSTS, `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy`. El certificado del nombre propio es de Let's Encrypt (90 días, Caddy lo renueva solo). |
 | Bucket privado | Bloqueo de acceso público, cifrado, y una política que rechaza conexiones sin TLS. |
 | Servidor | IMDSv2 obligatorio, disco cifrado, permisos IAM mínimos (leer `servidor/`, escribir `respaldos/`). |
 
@@ -80,6 +88,17 @@ El script:
 4. limpia la caché de CloudFront y prueba la página y la API.
 
 Se puede volver a ejecutar cuando se quiera: no duplica nada.
+
+### Nombre propio con DuckDNS
+
+1. En [duckdns.org](https://www.duckdns.org), crear el subdominio y poner en *current ip* la IP fija del servidor (la muestra el script, o en la consola: salida `IpServidor` de la pila). No instalar el actualizador automático de DuckDNS en una computadora: pondría la IP de esa conexión.
+2. Desplegar con el nombre (se guarda en la pila; las siguientes veces basta `bash infra/aws/desplegar.sh`):
+
+   ```bash
+   DOMINIO=sigmuseo.duckdns.org bash infra/aws/desplegar.sh
+   ```
+
+   El script espera hasta 10 minutos a que el nombre apunte al servidor antes de pedir el certificado (Let's Encrypt limita los intentos fallidos) y al final prueba la página y la API en las dos direcciones. Para quitar el nombre: `DOMINIO=quitar bash infra/aws/desplegar.sh`.
 
 ## Actualizar los datos
 
